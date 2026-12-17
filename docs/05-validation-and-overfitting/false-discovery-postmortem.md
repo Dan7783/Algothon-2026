@@ -14,9 +14,10 @@ keeps 12 of the 88. On days 1001–1500, which the book had never seen:
 | Pass the correction | 12 | \$434 | \$398 | −8% | 0 |
 | Fail the correction | 76 | \$1,211 | \$315 | −74% | 22 |
 
-Restricting the book to the 12 raises its official score on those days from 575 to 737.
+Restricting the book to the 12 raises its official score on those days from 575 to 737. Also adding the signals together
+instead of letting them outvote each other raises it to 1,006.
 
-![Pairs that pass the correction kept earning, and the book scores best with only those](../figures/pair-fdr-postmortem.png)
+![Pairs that pass the correction kept earning, and the fixed book scores 1,006 against 575](../figures/pair-fdr-postmortem.png)
 
 ## The screen
 
@@ -77,10 +78,39 @@ Intervals are from a block bootstrap of the daily differences with 10-day blocks
 * **Fewer pairs explains part of the gain.** The 12 most profitable pairs also beat all 88. Eight of them are among the 12
   that pass, and the gap between the two sets is small enough to be chance.
 
+## The fixed book
+
+[`four_sigmas_fixed.py`](../../strategies/four_sigmas_fixed.py) keeps the two ideas in our book and changes how they are
+used. In the original, a stock where pairs and ridge disagree goes to whichever has more votes, and the other signal is
+thrown away. Here each signal forecasts tomorrow's return and the forecasts are added:
+
+1. All 1,225 pairs are re-screened every day on past prices. Each pair that passes forecasts how much of its gap will
+   close, half from each stock.
+2. A ridge regression forecasts each return from yesterday's returns. Its matrix is cut to the strongest few patterns.
+3. The sum goes through a shrunk covariance matrix to give one direction per instrument, traded at the full limit.
+
+| Official score | 501–750 | 751–1000 | 1001–1500 | Sharpe, 1001–1500 | Daily gain over our book, 1001–1500 |
+|---|---:|---:|---:|---:|---:|
+| Our book | 1,058 | 986 | 575 | 5.32 | |
+| **Fixed book** | **1,051** | **1,021** | **1,006** | **7.50** | **\$428 (95% interval \$243 to \$608)** |
+| Fixed book, every pair with p < 0.05 | 701 | 868 | 704 | 5.40 | \$133 (−\$53 to \$316) |
+| Fixed book, no pairs | 668 | 862 | 700 | 5.16 | \$131 (−\$73 to \$333) |
+
+The correction is what makes the pairs useful. Adding every pair with p < 0.05 is worth 4 points on the unseen days, and
+adding the corrected ones is worth 305.
+
+**How the settings were chosen.** The fixed book has four: the ridge penalty (0.3), the number of patterns kept (5), the
+covariance shrinkage (1.0) and whether to trade ALGO (yes).
+[`_select_fixed_book.py`](../../experiments/_select_fixed_book.py) scores 64 combinations on days 501–1000 and takes the
+best average. The winner also has the best average value of each setting on its own. On days 1001–1500 all 64 beat our
+book: the lowest scores 751, the median 910 and the highest 1,031.
+
 ## What this does not show
 
 * **It is hindsight.** We ran it after days 1001–1500 were released and after seeing the winning team's presentation,
-  which corrected its own pair screen. The list of 12 uses days 1–1000 only, but 737 is not an out-of-sample score for us.
+  which corrected its own pair screen and added its pair and lead-lag forecasts together. The list of 12 and the settings
+  of the fixed book use days 1–1000 only, but the idea and the options in the grid came later, so 737 and 1,006 are not
+  out-of-sample scores for us.
 * **Some of the decay is ordinary selection bias.** P&L on days 31–1000 helped choose the 76 pairs, so it overstates what
   they were worth.
 * **Failing the correction does not prove a pair is noise.** It says we did not have the evidence to trade it at the
@@ -91,7 +121,9 @@ Intervals are from a block bootstrap of the daily differences with 10-day blocks
 ## Reproduce
 
 ```bash
-python experiments/_pair_fdr_postmortem.py                                  # every table and the figure, ~2 min
+python experiments/_pair_fdr_postmortem.py                                  # every table and the figure, ~4 min
+python experiments/_select_fixed_book.py                                    # how the fixed book was chosen, ~2 min
+python eval.py --module four_sigmas_fixed --start 1001 --end 1500           # the 1,006
 python eval.py --module four_sigmas_clean_pairs --start 1001 --end 1500     # the 737
 python -m pytest -q tests/test_cointegration_screen.py                      # p-values, and the list of 12 pairs
 ```

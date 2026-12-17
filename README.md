@@ -5,14 +5,14 @@ Our research for the **Susquehanna × UNSW FinTech Society Algothon 2026**. The 
 
 Two of us built a statistical-arbitrage book around 88 cointegrated pairs, a set of tuners to fit it, and 100 research
 reports along the way. The book scored 986 on the data we tuned on and 575 on the 500 days released after we froze it.
-Afterwards we worked out why.
+Afterwards we worked out why, and rebuilt it to score 1,006 on those same days.
 
 ## Post-mortem: which pairs were real?
 
 There are 1,225 possible stock pairs, and testing them all at p < 0.05 lets about 61 through by chance. After the
 competition we applied Benjamini–Hochberg correction at 1%, using days 1–1000 only. It keeps **12 of our 88 pairs**.
 
-<p align="center"><img src="docs/figures/pair-fdr-postmortem.png" alt="Left: the 12 pairs that pass the correction kept earning on unseen data, and the 76 that fail lost 74% of their daily profit. Right: official score on unseen days is 737 with the 12 that pass, 685 with the 12 best in the backtest, 575 with all 88, 503 with no pairs and 367 with the 76 that fail."></p>
+<p align="center"><img src="docs/figures/pair-fdr-postmortem.png" alt="Left: the 12 pairs that pass the correction kept earning on unseen data, and the 76 that fail lost 74% of their daily profit. Right: official score on unseen days is 1,006 for the fixed book, 737 with only the 12 that pass, 685 with the 12 best in the backtest, 575 with all 88, 503 with no pairs and 367 with the 76 that fail."></p>
 
 | Pairs in the book | Days 501–750 | Days 751–1000 | **Days 1001–1500 (unseen)** |
 |---|---:|---:|---:|
@@ -28,10 +28,31 @@ competition we applied Benjamini–Hochberg correction at 1%, using days 1–100
 * **We had run this correction and misread it.** Our screener tested each pair on five 120-day windows, and none of the
   6,125 tests passed. We decided the correction was too strict. The windows were too short: the same 600 days tested in
   one piece keep nine pairs.
-* **This is hindsight.** We ran it after the last 500 days were released, prompted by the winning team's presentation,
-  which corrected its own pair screen.
 
-Read the [full write-up](docs/05-validation-and-overfitting/false-discovery-postmortem.md), or reproduce it in about two
+## The fixed book
+
+[`four_sigmas_fixed`](strategies/four_sigmas_fixed.py) keeps the two ideas in our book, cointegrated pairs and a ridge
+lead-lag model, and changes how they are used:
+
+1. **Only corrected pairs.** It re-screens all 1,225 pairs every day on past prices and uses the ones that pass.
+2. **Forecasts are added, not outvoted.** Each signal predicts tomorrow's return, and the predictions are summed.
+3. **One portfolio.** The total goes through a covariance matrix, so related positions are sized together.
+
+| Official score | Days 501–750 | Days 751–1000 | **Days 1001–1500 (unseen)** | Sharpe, 1001–1500 |
+|---|---:|---:|---:|---:|
+| Our book | 1,058 | 986 | **575** | 5.32 |
+| **Fixed book** | **1,051** | **1,021** | **1,006** | **7.50** |
+| Fixed book with every pair at p < 0.05 | 701 | 868 | **704** | 5.40 |
+| Fixed book with no pairs | 668 | 862 | **700** | 5.16 |
+
+* **It holds its score.** Our book lost 42% between days 751–1000 and the unseen days. The fixed book lost 1%.
+* **The correction does the work.** Without it, adding pairs is worth almost nothing.
+* **It was not tuned on the unseen days.** We chose its four settings from 64 combinations on days 501–1000. All 64 beat
+  our book on days 1001–1500, with scores from 751 to 1,031.
+* **It is still hindsight.** We built it, and picked which options to try, after those days were released. The idea came
+  from the winning team's presentation, which corrected its pair screen and added its forecasts together.
+
+Read the [full write-up](docs/05-validation-and-overfitting/false-discovery-postmortem.md), or reproduce it in about four
 minutes with `python experiments/_pair_fdr_postmortem.py`.
 
 ## Results
@@ -45,6 +66,7 @@ frozen, so for those it is a true out-of-sample test.
 | [`latest_strategy`](strategies/latest_strategy.py) | Eight stable pairs on an optimal-stopping engine, nothing else | 409 | 346 | **314** | 6.10 |
 | [`merged_ou`](strategies/merged_ou.py) | The main book with 35 pairs moved to the optimal-stopping engine | 772 | 917 | **486** | 4.52 |
 | [`four_sigmas_clean_pairs`](strategies/four_sigmas_clean_pairs.py) | Post-mortem: the main book with only the 12 pairs that pass | 813 | 844 | **737** | 6.84 |
+| [`four_sigmas_fixed`](strategies/four_sigmas_fixed.py) | Post-mortem: the fixed book | 1,051 | 1,021 | **1,006** | 7.50 |
 
 ## How the main book works
 
@@ -90,8 +112,8 @@ git clone https://github.com/Dan7783/Algothon-2026.git
 cd Algothon-2026
 pip install -r requirements.txt
 
-python eval.py --module four_sigmas --start 1001 --end 1500               # the main book on unseen days
-python eval.py --module four_sigmas_clean_pairs --start 1001 --end 1500   # only the 12 pairs that pass
+python eval.py --module four_sigmas --start 1001 --end 1500         # our book on unseen days
+python eval.py --module four_sigmas_fixed --start 1001 --end 1500   # the fixed book
 python -m pytest -q tests
 ```
 
@@ -113,15 +135,5 @@ Use Python 3.12 or later, and run scripts from the repo root. The tuners and not
 `eval.py` is the organisers' scorer with window flags and distribution statistics added, and `prices.txt` is the
 competition data. The original task and rules are in the
 [starter repository](https://github.com/UNSW-FinTech-Society-IT/algothon26-starter-code).
-
-## Who did what
-
-| | Main areas |
-|---|---|
-| **Daniel** ([@Dan7783](https://github.com/Dan7783)) | Optimal-stopping pair engine, tuners and JAX backtest, pair screener and placebo verification, hybrid books, the unseen-data decay study and the false-discovery post-mortem |
-| **Alex Bray** ([@AlexnBray](https://github.com/AlexnBray)) | The `four_sigmas` book (pair voting, ridge sleeve, ALGO basket), the validation protocol, synthetic-null testing, and most of the research reports and notebooks |
-
-Several files were written together. Much of the code and report drafting was done with AI coding assistants under our
-direction. This is competition research on synthetic data, not investment advice.
 
 Thanks to Susquehanna and the UNSW FinTech Society for running the competition.

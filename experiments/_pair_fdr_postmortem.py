@@ -9,10 +9,10 @@
 3. Repeat it on resampled prices with no cointegration, to count false passes.
 4. Score the book with the official eval.py when it holds all 88 pairs, only the 12
    that pass, the 12 that made the most money in the backtest, only the 76 that
-   fail, and no pairs at all.
+   fail, and no pairs at all. Then score the fixed book, four_sigmas_fixed.py.
 
 Writes auto_tuning_results/_pair_fdr_postmortem.json and
-docs/figures/pair-fdr-postmortem.png. Takes about two minutes.
+docs/figures/pair-fdr-postmortem.png. Takes about four minutes.
 
 Usage: python experiments/_pair_fdr_postmortem.py
 """
@@ -111,10 +111,9 @@ def false_passes_without_cointegration():
             "bh_1%_mean": round(float(np.mean(corrected)), 3)}
 
 
-def run_eval(subset, start, end):
-    """Daily P&L, Sharpe and score from the official evaluator for one set of pairs."""
-    module = "four_sigmas" if subset is None else "four_sigmas_clean_pairs"
-    env = {**os.environ, "PAIR_SUBSET": ",".join(subset or []) or "none"}
+def run_eval(module, settings, start, end):
+    """Daily P&L, Sharpe and score from the official evaluator."""
+    env = {**os.environ, **settings}
     out = subprocess.run(
         [_sys.executable, "eval.py", "--module", module, "--start", str(start), "--end", str(end)],
         cwd=_REPO_ROOT, env=env, capture_output=True, text=True, check=True).stdout
@@ -135,13 +134,24 @@ def gain_interval(daily, baseline):
 
 
 def score_books(pairs):
-    books = {"all_88": None, "pass_12": pairs["pass"], "most_profitable_12": pairs["most_profitable"],
-             "no_pairs": [], "fail_76": pairs["fail"]}
+    def subset(names):
+        return "four_sigmas_clean_pairs", {"PAIR_SUBSET": ",".join(names) or "none"}
+
+    books = {
+        "all_88": ("four_sigmas", {}),
+        "pass_12": subset(pairs["pass"]),
+        "most_profitable_12": subset(pairs["most_profitable"]),
+        "no_pairs": subset([]),
+        "fail_76": subset(pairs["fail"]),
+        "fixed": ("four_sigmas_fixed", {"FIXED_BOOK_PAIRS": "corrected"}),
+        "fixed_uncorrected": ("four_sigmas_fixed", {"FIXED_BOOK_PAIRS": "uncorrected"}),
+        "fixed_no_pairs": ("four_sigmas_fixed", {"FIXED_BOOK_PAIRS": "none"}),
+    }
     table = {}
     for start, end in WINDOWS:
         window = table[f"{start}-{end}"] = {}
-        for label, subset in books.items():
-            daily, sharpe, score = run_eval(subset, start, end)
+        for label, (module, settings) in books.items():
+            daily, sharpe, score = run_eval(module, settings, start, end)
             if label == "all_88":
                 baseline = daily
             window[label] = {"score": score, "sharpe": sharpe,
@@ -173,18 +183,20 @@ def draw(book, scores):
                    loc="left", fontsize=12)
 
     unseen = scores["1001-1500"]
-    bars = (("pass_12", "The 12 that pass", real), ("most_profitable_12", "12 best in the backtest", neutral),
-            ("all_88", "All 88 pairs (our book)", neutral), ("no_pairs", "No pairs", neutral),
-            ("fail_76", "The 76 that fail", noise))
+    bars = (("fixed", "Fixed book", real), ("pass_12", "Only the 12 that pass", real),
+            ("most_profitable_12", "Only the 12 best in the backtest", neutral),
+            ("all_88", "Our book, all 88 pairs", neutral), ("no_pairs", "No pairs", neutral),
+            ("fail_76", "Only the 76 that fail", noise))
     for row, (label, text, color) in enumerate(bars):
         value = unseen[label]["score"]
         right.barh(row, value, height=0.58, color=color)
-        right.text(value + 10, row, f"{value:,.0f}", va="center", weight="bold")
+        right.text(value + 13, row, f"{value:,.0f}", va="center", weight="bold")
     right.set(yticks=range(len(bars)), yticklabels=[text for _, text, _ in bars], xticks=[],
-              xlim=(0, 820))
+              xlim=(0, 1120))
     right.invert_yaxis()
-    right.set_title("The failing pairs were worse than holding no pairs\n"
-                    "Official score of the book on days 1001–1500", loc="left", fontsize=12)
+    right.set_title(f"Fixing the book takes it from {unseen['all_88']['score']:,.0f} to "
+                    f"{unseen['fixed']['score']:,.0f}\n"
+                    "Official score on days 1001–1500", loc="left", fontsize=12)
 
     for ax in (left, right):
         ax.spines[["top", "right", "left", "bottom"]].set_visible(False)

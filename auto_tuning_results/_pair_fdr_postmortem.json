@@ -151,6 +151,39 @@
             -18
           ]
         }
+      },
+      "fixed": {
+        "score": 1050.78,
+        "sharpe": 7.07,
+        "gain_per_day_over_all_88": {
+          "mean": 3,
+          "ci_95%": [
+            -343,
+            347
+          ]
+        }
+      },
+      "fixed_uncorrected": {
+        "score": 701.23,
+        "sharpe": 5.07,
+        "gain_per_day_over_all_88": {
+          "mean": -340,
+          "ci_95%": [
+            -632,
+            -28
+          ]
+        }
+      },
+      "fixed_no_pairs": {
+        "score": 668.16,
+        "sharpe": 4.65,
+        "gain_per_day_over_all_88": {
+          "mean": -369,
+          "ci_95%": [
+            -724,
+            -5
+          ]
+        }
       }
     },
     "751-1000": {
@@ -208,6 +241,39 @@
             -121
           ]
         }
+      },
+      "fixed": {
+        "score": 1020.76,
+        "sharpe": 7.22,
+        "gain_per_day_over_all_88": {
+          "mean": 41,
+          "ci_95%": [
+            -241,
+            331
+          ]
+        }
+      },
+      "fixed_uncorrected": {
+        "score": 868.46,
+        "sharpe": 6.64,
+        "gain_per_day_over_all_88": {
+          "mean": -111,
+          "ci_95%": [
+            -340,
+            127
+          ]
+        }
+      },
+      "fixed_no_pairs": {
+        "score": 861.9,
+        "sharpe": 6.15,
+        "gain_per_day_over_all_88": {
+          "mean": -114,
+          "ci_95%": [
+            -390,
+            168
+          ]
+        }
       }
     },
     "1001-1500": {
@@ -263,6 +329,39 @@
           "ci_95%": [
             -268,
             -129
+          ]
+        }
+      },
+      "fixed": {
+        "score": 1005.63,
+        "sharpe": 7.5,
+        "gain_per_day_over_all_88": {
+          "mean": 428,
+          "ci_95%": [
+            243,
+            608
+          ]
+        }
+      },
+      "fixed_uncorrected": {
+        "score": 703.72,
+        "sharpe": 5.4,
+        "gain_per_day_over_all_88": {
+          "mean": 133,
+          "ci_95%": [
+            -53,
+            316
+          ]
+        }
+      },
+      "fixed_no_pairs": {
+        "score": 700.33,
+        "sharpe": 5.16,
+        "gain_per_day_over_all_88": {
+          "mean": 131,
+          "ci_95%": [
+            -73,
+            333
           ]
         }
       }

@@ -10,6 +10,7 @@ python eval.py --module four_sigmas --start 1001 --end 1500
 |---|---|
 | [`four_sigmas.py`](four_sigmas.py) | The main book: 88 pairs, a ridge lead-lag sleeve and an ALGO residual basket |
 | [`four_sigmas_clean_pairs.py`](four_sigmas_clean_pairs.py) | Post-mortem: the main book with only the 12 pairs that pass false-discovery correction |
+| [`four_sigmas_fixed.py`](four_sigmas_fixed.py) | Post-mortem: the fixed book, with corrected pairs and forecasts added instead of voting |
 | [`four_sigmas_ev.py`](four_sigmas_ev.py), [`four_sigmas_moneyness.py`](four_sigmas_moneyness.py), [`four_sigmas_daily_moneyness.py`](four_sigmas_daily_moneyness.py), [`four_sigmas_asset_moneyness.py`](four_sigmas_asset_moneyness.py) | Rejected ways of resolving conflicting signals |
 | [`testbedv3.py`](testbedv3.py) | Optimal-stopping engine for a single pair |
 | [`latest_strategy.py`](latest_strategy.py) | Eight stable pairs on that engine |

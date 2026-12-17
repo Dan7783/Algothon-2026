@@ -51,5 +51,6 @@ quoted in the docs).
 | [`_run_standalone_exit_compare.py`](_run_standalone_exit_compare.py) | Standalone (conflict-free) desired PnL: friend z-band vs OU optimal vs OU mean. |
 | [`_run_train_ou_winners_bakeoff.py`](_run_train_ou_winners_bakeoff.py) | Build/eval catalog keeping only OU pairs that beat friend z-band on TRAIN standalone. |
 | [`_run_tuner_supervised.py`](_run_tuner_supervised.py) | Supervise windowed_tuner: relaunch on silent death until results JSON exists. |
+| [`_select_fixed_book.py`](_select_fixed_book.py) | Choose the four settings of the fixed book on days 501-1000 only, then score all 64 combinations on days 1001-1500. |
 | [`_summ_results.py`](_summ_results.py) | Summarise per-window Kalman-ADF screen evidence for the eight core pairs. |
 | [`_tiebreak_rerank.py`](_tiebreak_rerank.py) | Tiebreak selection test: re-rank the top-M trials of each pair's global study by |

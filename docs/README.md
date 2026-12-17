@@ -79,7 +79,7 @@ original path in our working repository.
 
 | Report | Summary |
 |---|---|
-| [False-discovery post-mortem](05-validation-and-overfitting/false-discovery-postmortem.md) | Written after the competition. 12 of 88 pairs pass Benjamini–Hochberg and held up on unseen days. Why our own correction found nothing, and what the corrected pairs add to the submission. |
+| [False-discovery post-mortem](05-validation-and-overfitting/false-discovery-postmortem.md) | Written after the competition. 12 of 88 pairs pass Benjamini–Hochberg and held up on unseen days. Why our own correction found nothing, and what the failing pairs cost, and the fixed book. |
 | [Validation protocol](05-validation-and-overfitting/validation-protocol.md) | The pre-registered rules adopted after 878 → 599 (finding 3). |
 | [Overfit reduction](05-validation-and-overfitting/overfit-reduction.md) | Where the ~235 fitted numbers live and which earn. A shared config keeps the floor with 4× fewer parameters. |
 | [Per-pair tuning verdict](05-validation-and-overfitting/per-pair-tuning-verdict.md) | Strict prospective test: +14.0 train, −15.5 held-out. Not applied. |
