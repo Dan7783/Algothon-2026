@@ -723,7 +723,7 @@ RIDGE_MAX_ACTIVE = N_INST - 1
 
 # Asset-level conflict policy: days 31-500 train, days 501-750 validation.
 # Days 751-1000 are held out from configuration selection.
-PAIR_CONFLICT_MODE = "we love the sussy q"
+PAIR_CONFLICT_MODE = "equal_votes"
 PROTECTED_VOTE_BOOST = 4.0
 RIDGE_CONFLICT_WEIGHT = 0.75
 USE_PAIR_CONFLICT_VOTES = True

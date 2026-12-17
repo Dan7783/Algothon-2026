@@ -17,6 +17,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import importlib
@@ -61,9 +62,9 @@ def load_mod(ou_exit: str):
     os.environ["MERGED_OU_EXIT"] = ou_exit
     # Force reimport so OU_EXIT_MODE / PairAgent catch_up pick up env.
     for name in list(sys.modules):
-        if name == "merged_friend_ou" or name.startswith("merged_friend_ou."):
+        if name == "merged_ou" or name.startswith("merged_ou."):
             del sys.modules[name]
-    return importlib.import_module("merged_friend_ou")
+    return importlib.import_module("merged_ou")
 
 
 def load_prices():
@@ -76,9 +77,9 @@ def load_prices():
 def friend_zband_lookup():
     clear_merged()
     for name in list(sys.modules):
-        if name == "friend_book_latest" or name.startswith("friend_book_latest."):
+        if name == "frozen_book_latest" or name.startswith("frozen_book_latest."):
             del sys.modules[name]
-    import friend_book_latest as fb
+    import frozen_book_latest as fb
 
     out = {}
     for row in fb._ACTIVE_PAIR_PARAMS:
@@ -88,7 +89,7 @@ def friend_zband_lookup():
 
 
 def ou_rows_from_catalog():
-    cat = json.loads((RESULTS / "merged_friend_ou_catalog.json").read_text(encoding="utf-8"))
+    cat = json.loads((RESULTS / "merged_ou_catalog.json").read_text(encoding="utf-8"))
     return [r for r in cat if r[0] == "ou"]
 
 

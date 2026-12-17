@@ -1,12 +1,13 @@
 #!/usr/bin/env python
 """Algothon 2026 evaluation script.
 
-Participants: write getMyPosition(prcSoFar) in teamName.py and update the imports below
+The organisers' scorer, plus --module/--start/--end flags and P&L distribution statistics.
+
+    python eval.py --module four_sigmas --start 1001 --end 1500
 """
 
 import argparse
 import importlib
-import sys
 import sys
 from pathlib import Path
 import types
@@ -16,10 +17,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from scipy import stats as sps
 
+import repo_paths  # noqa: F401  (strategies/ and the other code folders)
+
 
 parser = argparse.ArgumentParser(description="Evaluate a strategy module")
 
-parser.add_argument("--module", default="random_strat1")
+parser.add_argument("--module", default="four_sigmas")
 parser.add_argument("--start", type=int, default=251)
 parser.add_argument("--end", type=int, default=500)
 evalArgs = parser.parse_args()
@@ -33,10 +36,6 @@ def loadStrategy(moduleName):
     module = types.ModuleType(moduleName)
     module.__file__ = str(path.resolve())
     module.__package__ = moduleName.rpartition(".")[0]
-    # Register before exec, matching normal import semantics: dataclasses (and
-    # anything else resolving postponed annotations via sys.modules) needs the
-    # module discoverable by name while its body is executing.
-    sys.modules[moduleName] = module
     # Register before exec, matching normal import semantics: dataclasses (and
     # anything else resolving postponed annotations via sys.modules) needs the
     # module discoverable by name while its body is executing.
@@ -57,9 +56,6 @@ nt = 0
 pricesFile = "./prices.txt"
 testStartDay = evalArgs.start   # first day included in score
 testEndDay = evalArgs.end       # last day included in score (mark-only; no new trades)
-Path("eval_plots").mkdir(exist_ok=True)
-plPlotFile = f"eval_plots/eval_pl_{evalArgs.module}.png"
-plDistPlotFile = f"eval_plots/eval_pl_dist_{evalArgs.module}.png"
 Path("eval_plots").mkdir(exist_ok=True)
 plPlotFile = f"eval_plots/eval_pl_{evalArgs.module}.png"
 plDistPlotFile = f"eval_plots/eval_pl_dist_{evalArgs.module}.png"

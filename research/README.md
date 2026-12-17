@@ -95,7 +95,7 @@ and a bot token in your environment; see `.env.discord.example`).
 | [`filter_protectedbarbell_oos_losers.py`](filter_protectedbarbell_oos_losers.py) | Identify current pair agents with negative standalone days-751-1000 P&L. |
 | [`fix_r_scaling.py`](fix_r_scaling.py) | Fix stage 1's error: the filter hardcodes observation variance R = 1. |
 | [`flip_at_extremes.py`](flip_at_extremes.py) | Flip-at-extremes vs flip-at-mean, on the 16 stable pairs. |
-| [`four_sigmas_merged_ou_additions.py`](four_sigmas_merged_ou_additions.py) | Development-only portability test for merged_friend_ou additions. |
+| [`four_sigmas_merged_ou_additions.py`](four_sigmas_merged_ou_additions.py) | Development-only portability test for merged_ou additions. |
 | [`gate_toggle_test.py`](gate_toggle_test.py) | Does the ADF gate cost the train window trades that were worth taking? |
 | [`generator_forensics.py`](generator_forensics.py) | Forensics on prices.txt: what generated this data, and is it recoverable? |
 | [`investigate_removed_pairs.py`](investigate_removed_pairs.py) | Re-audit every pair excluded by the current ``four_sigmas`` catalog. |
@@ -133,7 +133,7 @@ and a bot token in your environment; see `.env.discord.example`).
 | [`trade_timing_analysis.py`](trade_timing_analysis.py) | Entry/exit timing analysis for the fifty-pairs stable band books. |
 | [`tune_all_pairs.py`](tune_all_pairs.py) | Rigorous tune of EVERY seeded pair, then portfolio-confirm the winners. |
 | [`tune_bangbang_conflicts.py`](tune_bangbang_conflicts.py) | Train/validation/test tuning of bang-bang pair/ridge conflicts. |
-| [`tune_friend_book_ridge.py`](tune_friend_book_ridge.py) | Ratio-normalized purged K-window Optuna study of friend_book ridge knobs. |
+| [`tune_frozen_book_ridge.py`](tune_frozen_book_ridge.py) | Ratio-normalized purged K-window Optuna study of frozen_book ridge knobs. |
 | [`tune_hybrid_discovery.py`](tune_hybrid_discovery.py) | Discovery-sleeve knob sweep for robust_hybrid (two-window Pareto rule). |
 | [`tune_nayo_srtx.py`](tune_nayo_srtx.py) | Rigorous NAYO/SRTX tune, with beta-modelling as the explicit question. |
 | [`tune_pair_rigorous.py`](tune_pair_rigorous.py) | Rigorous NAYO/SRTX tune, with beta-modelling as the explicit question. |

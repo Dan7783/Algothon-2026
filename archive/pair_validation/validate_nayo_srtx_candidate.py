@@ -9,11 +9,12 @@ from pathlib import Path
 
 import pandas as pd
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 for module_dir in (REPO_ROOT, REPO_ROOT / "research", REPO_ROOT / "archive"):
     module_path = str(module_dir)
     if module_path not in sys.path:
         sys.path.insert(0, module_path)
+import repo_paths  # noqa: E402,F401
 
 import archive.old_tuners.daniel_filter as dfil
 import robust_hybrid_v2 as strategy

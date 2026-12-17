@@ -10,12 +10,17 @@ Methods:
   5. Kalman filter            time-varying state-space beta
 """
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+import repo_paths  # noqa: E402,F401
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from research.cointegration.cointegration_output.kalman_vs_rolling_smah_ngte import ROLL_W, kalman_hedge, ols, rolling_hedge
+from research.cointegration.kalman_vs_rolling_smah_ngte import ROLL_W, kalman_hedge, ols, rolling_hedge
 
 OUTPUT_DIR = Path("cointegration_output/beta_methods")
 EWMA_HALFLIFE = 30  # days

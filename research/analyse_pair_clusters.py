@@ -21,6 +21,7 @@ from statsmodels.tsa.vector_ar.vecm import coint_johansen
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+import repo_paths  # noqa: E402,F401
 
 import four_sigmas as strategy
 

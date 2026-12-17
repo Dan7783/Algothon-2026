@@ -1,7 +1,7 @@
 {
  "mode": "swap",
- "base_module": "merged_friend_ou",
- "base_catalog": "auto_tuning_results\\merged_friend_ou_catalog.json",
+ "base_module": "merged_ou",
+ "base_catalog": "auto_tuning_results\\merged_ou_catalog.json",
  "margin": "0.15",
  "ou_conflict": "shared",
  "judge_oos": [

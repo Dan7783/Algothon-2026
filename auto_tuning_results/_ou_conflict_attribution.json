@@ -1,6 +1,6 @@
 {
   "friend": {
-    "module": "friend_book_latest",
+    "module": "frozen_book_latest",
     "ou_conflict": "n/a",
     "days": 799,
     "book_pnl_full": 795753.8616629998,
@@ -719,7 +719,7 @@
     ]
   },
   "shared": {
-    "module": "merged_friend_ou",
+    "module": "merged_ou",
     "ou_conflict": "shared",
     "days": 799,
     "book_pnl_full": 674658.4216830006,
@@ -1438,7 +1438,7 @@
     ]
   },
   "sleeve": {
-    "module": "merged_friend_ou",
+    "module": "merged_ou",
     "ou_conflict": "sleeve",
     "days": 799,
     "book_pnl_full": 628636.3558180002,
@@ -2157,7 +2157,7 @@
     ]
   },
   "sleeve_demand": {
-    "module": "merged_friend_ou",
+    "module": "merged_ou",
     "ou_conflict": "sleeve",
     "days": 799,
     "book_pnl_full": 601977.9936120001,
@@ -2876,7 +2876,7 @@
     ]
   },
   "ou_flat": {
-    "module": "merged_friend_ou",
+    "module": "merged_ou",
     "ou_conflict": "ou_flat",
     "days": 799,
     "book_pnl_full": 676241.4642589998,
@@ -3595,7 +3595,7 @@
     ]
   },
   "twopass": {
-    "module": "merged_friend_ou",
+    "module": "merged_ou",
     "ou_conflict": "twopass",
     "days": 799,
     "book_pnl_full": 723976.278114999,

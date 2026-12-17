@@ -7,6 +7,11 @@ If EVEN this fails, real-time regime ID won't save the signal.
 If it works, the bottleneck is causal regime detection, not MR itself.
 """
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+import repo_paths  # noqa: E402,F401
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -14,7 +19,7 @@ import numpy as np
 import pandas as pd
 from statsmodels.tsa.stattools import adfuller, coint
 
-from research.cointegration.cointegration_output.gregory_hansen_lc import gregory_hansen, hansen_lc, TOP_PAIRS, load_prices
+from research.cointegration.gregory_hansen_lc import gregory_hansen, hansen_lc, TOP_PAIRS, load_prices
 
 OUTPUT_DIR = Path("cointegration_output/regime_mr_feasibility")
 ENTRY_Z = 1.5

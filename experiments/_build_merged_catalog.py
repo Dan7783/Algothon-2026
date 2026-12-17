@@ -2,7 +2,7 @@
 """Build the merged pair catalog for merged_strategy.py.
 
 Sources:
-  1. friend_book._ACTIVE_PAIR_PARAMS  - the 88-pair old-engine catalog (z-band
+  1. frozen_book._ACTIVE_PAIR_PARAMS  - the 88-pair old-engine catalog (z-band
      profiles). Filter constants carry over; the new engine's kalman_var_ewma_alpha
      is set to 0.03 (identical to the old hardcoded ewma_lambda=0.97) and the OU
      estimator gets the friend's hardcoded smoothing (window 100, alpha 0.1/0.1).
@@ -23,13 +23,14 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import argparse
 import json
 import os
 
-import friend_book
+import frozen_book
 import latest_strategy
 
 NEW_ENGINE_DEFAULTS = {
@@ -44,7 +45,7 @@ PARAM_KEYS = (
     "cov_decay", "ou_window", "kappa_ewma_alpha", "sigma_ewma_alpha",
 )
 
-PROTECTED_NAMES = friend_book.PROTECTED_PAIR_NAMES
+PROTECTED_NAMES = frozen_book.PROTECTED_PAIR_NAMES
 
 VERIFIED_NEW = {frozenset(("MSDP", "ULXY")), frozenset(("EELT", "OTCS"))}
 
@@ -121,7 +122,7 @@ def main():
                 fp = entry.get("global", {}).get("final_params")
                 if fp:
                     tuned88[ukey(entry["y_symbol"], entry["x_symbol"])] = fp
-    for row in friend_book._ACTIVE_PAIR_PARAMS:
+    for row in frozen_book._ACTIVE_PAIR_PARAMS:
         y, x = row[0], row[1]
         name = f"{y}-{x}"
         cohort = "protected_old" if name in PROTECTED_NAMES else "catalog"

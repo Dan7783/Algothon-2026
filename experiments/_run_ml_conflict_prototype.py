@@ -17,6 +17,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import importlib
@@ -81,10 +82,10 @@ def pin(extra: dict[str, str] | None = None) -> None:
 def load_mod(extra: dict[str, str]):
     pin(extra)
     for name in list(sys.modules):
-        if name == "merged_friend_ou" or name.startswith("merged_friend_ou."):
+        if name == "merged_ou" or name.startswith("merged_ou."):
             del sys.modules[name]
     # Reset cached model handle if module reloaded
-    return importlib.import_module("merged_friend_ou")
+    return importlib.import_module("merged_ou")
 
 
 def load_prices():
@@ -223,20 +224,20 @@ def main() -> None:
 
     # Book bake-off — train primary
     cases = [
-        ("friend_book_latest", "friend_book_latest", {}),
+        ("frozen_book_latest", "frozen_book_latest", {}),
         (
             "merged_shared_mean_m015",
-            "merged_friend_ou",
+            "merged_ou",
             {"MERGED_OU_EXIT": "mean", "MERGED_CONSENSUS_MARGIN": "0.15", "MERGED_OU_CONFLICT": "shared"},
         ),
         (
             "merged_optimal_m015",
-            "merged_friend_ou",
+            "merged_ou",
             {"MERGED_OU_EXIT": "optimal", "MERGED_CONSENSUS_MARGIN": "0.15", "MERGED_OU_CONFLICT": "shared"},
         ),
         (
             "flat_conflict_mean_m015",
-            "merged_friend_ou",
+            "merged_ou",
             {
                 "MERGED_OU_EXIT": "mean",
                 "MERGED_CONSENSUS_MARGIN": "0.15",
@@ -245,7 +246,7 @@ def main() -> None:
         ),
         (
             "stronger_vote_mean_m015",
-            "merged_friend_ou",
+            "merged_ou",
             {
                 "MERGED_OU_EXIT": "mean",
                 "MERGED_CONSENSUS_MARGIN": "0.15",
@@ -254,7 +255,7 @@ def main() -> None:
         ),
         (
             "ml_conflict_mean_m015",
-            "merged_friend_ou",
+            "merged_ou",
             {
                 "MERGED_OU_EXIT": "mean",
                 "MERGED_CONSENSUS_MARGIN": "0.15",
@@ -264,7 +265,7 @@ def main() -> None:
         ),
         (
             "REJECTED_oos_prune_1057",
-            "merged_friend_ou",
+            "merged_ou",
             {
                 "MERGED_OU_EXIT": "mean",
                 "MERGED_CONSENSUS_MARGIN": "0.20",
@@ -286,11 +287,11 @@ def main() -> None:
         )
 
     report["book_scores"] = scores
-    friend_tr = scores["friend_book_latest"]["train_31_750"]
+    friend_tr = scores["frozen_book_latest"]["train_31_750"]
     beaters = {
         k: v
         for k, v in scores.items()
-        if k != "friend_book_latest"
+        if k != "frozen_book_latest"
         and v["train_31_750"] is not None
         and friend_tr is not None
         and v["train_31_750"] > friend_tr

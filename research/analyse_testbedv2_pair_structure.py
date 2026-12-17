@@ -22,6 +22,7 @@ from statsmodels.tsa.stattools import adfuller, coint
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+import repo_paths  # noqa: E402,F401
 
 from research.shortlist_pair_review import load_prices, load_strategy
 
@@ -1001,7 +1002,7 @@ def write_report(frame: pd.DataFrame, path: Path) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-FILTERED_MODULE_PATH = ROOT / "testbedv2_tuned_pairfiltered.py"
+FILTERED_MODULE_PATH = ROOT / "archive" / "earlier_books" / "testbedv2_tuned_pairfiltered.py"
 
 FILTERED_MODULE_TEMPLATE = '''"""Structurally filtered version of :mod:`testbedv2_tuned`.
 

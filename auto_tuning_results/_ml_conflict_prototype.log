@@ -6,7 +6,7 @@ Collecting conflict training rows (shared/mean) ...
   hp={'max_depth': 5, 'learning_rate': 0.1, 'max_iter': 200} fit_acc=0.757 val_acc=0.496
 wrote model auto_tuning_results/_ml_conflict_model.joblib
 === book bake-off (train primary) ===
-  friend_book_latest           train=926.94 val=1042.37 oos_verify=974.45
+  frozen_book_latest           train=926.94 val=1042.37 oos_verify=974.45
   merged_shared_mean_m015      train=751.01 val=809.47 oos_verify=941.14
   merged_optimal_m015          train=728.02 val=772.43 oos_verify=906.86
   flat_conflict_mean_m015      train=704.77 val=787.67 oos_verify=798.26

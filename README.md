@@ -81,12 +81,12 @@ the only genuinely out-of-sample evidence.
 | [`random_strat1.py`](random_strat1.py) † **(submission, v14)** | λ-ensemble Markowitz direction on a rank-5 ridge VAR | 766.3 | 924.2 | **723.8** | 5.24 |
 | [`random_strat1_v10.py`](random_strat1_v10.py) † | Same model, single λ = 0.1 (previous submission) | 638.9 | 837.2 | 636.8 | 4.66 |
 | [`four_sigmas.py`](four_sigmas.py) † | 88-pair vote book + ridge VAR + ALGO residual basket | 1057.6 | 986.3 | 574.9 | 5.32 |
-| [`friend_book_latest.py`](friend_book_latest.py) † | Frozen snapshot of the pairs book used as the hybrid baseline | 1056.5 | 985.7 | 578.0 | 5.34 |
-| [`merged_friend_ou.py`](merged_friend_ou.py) | Pairs book with 35 pairs switched to the OU optimal-stopping engine | 772.4 | 916.9 | 486.1 | 4.52 |
+| [`frozen_book_latest.py`](frozen_book_latest.py) † | Frozen snapshot of the pairs book used as the hybrid baseline | 1056.5 | 985.7 | 578.0 | 5.34 |
+| [`merged_ou.py`](merged_ou.py) | Pairs book with 35 pairs switched to the OU optimal-stopping engine | 772.4 | 916.9 | 486.1 | 4.52 |
 | [`latest_strategy.py`](latest_strategy.py) | "Stable-8": the 7 protected pairs + ALUT/CCNS on the OU engine, nothing else | 408.6 | 346.4 | 314.3 | **6.10** |
 
 Reproduce any cell with `python eval.py --module <book> --start <first> --end <last>`. `latest_strategy.py` and
-`merged_friend_ou.py` were last edited after the 1001–1500 release, so treat their fresh-data numbers as indicative rather
+`merged_ou.py` were last edited after the 1001–1500 release, so treat their fresh-data numbers as indicative rather
 than clean.
 
 <table>
@@ -141,9 +141,9 @@ commit history (~120 commits) and the files each person drove. Several research 
 | | Primary areas |
 |---|---|
 | **Alex Bray** ([@AlexnBray](https://github.com/AlexnBray)) | The `four_sigmas` book (pair voting, ridge VAR sleeve, deadlock overlay, ALGO residual basket) and the `testbedv2` line. Most of the research reports in [`docs/`](docs/): validation protocol, synthetic nulls, generator forensics, signal overlap, deadlocks, ALGO studies, ridge studies, literature briefs. Most notebooks, the Discord pair-review bot, and the `random_strat1` submission lineage. |
-| **Daniel** ([@Dan7783](https://github.com/Dan7783)) | The OU optimal-stopping pair engine (`testbedv3`, `latest_strategy`) and the tuning stack (Sobol → BIPOP-CMA-ES with purged walk-forward, CPCV objective, JAX backtest kernel, HDBSCAN trial medoids). The universe pair screener and verification pipeline (placebo cohort, BH-FDR, deflated Sharpe). The hybrid books (`merged_strategy`, `merged_friend_ou`), the OU-engine diagnosis, CPCV of the submission, the fresh-data decay study, the false-discovery post-mortem, the first-generation tuners in `archive/old_tuners/`, and early pairs analysis. |
+| **Daniel** ([@Dan7783](https://github.com/Dan7783)) | The OU optimal-stopping pair engine (`testbedv3`, `latest_strategy`) and the tuning stack (Sobol → BIPOP-CMA-ES with purged walk-forward, CPCV objective, JAX backtest kernel, HDBSCAN trial medoids). The universe pair screener and verification pipeline (placebo cohort, BH-FDR, deflated Sharpe). The hybrid books (`merged_strategy`, `merged_ou`), the OU-engine diagnosis, CPCV of the submission, the fresh-data decay study, the false-discovery post-mortem, the first-generation tuners in `archive/old_tuners/`, and early pairs analysis. |
 
-In the code, the "friend book" (`friend_book*.py`) means Alex's pairs book as seen from Daniel's hybrid experiments.
+In the code, the "friend book" (`frozen_book*.py`) means Alex's pairs book as seen from Daniel's hybrid experiments.
 Reports often say "the user". That is whichever of us was directing the analysis, because many reports were drafted
 with AI coding assistants under our direction (see [provenance notes](#provenance-caveats-and-honesty-notes)).
 
@@ -161,10 +161,10 @@ with AI coding assistants under our direction (see [provenance notes](#provenanc
 ├── random_strat1_v10.py         previous submission (single λ)
 ├── four_sigmas.py               88-pair vote book + ridge VAR + ALGO residual basket
 ├── four_sigmas_{ev,moneyness,asset_moneyness,daily_moneyness}.py   conflict-resolution variants
-├── friend_book.py / friend_book_latest.py   frozen snapshots of the pairs book (hybrid baselines)
+├── frozen_book.py / frozen_book_latest.py   frozen snapshots of the pairs book (hybrid baselines)
 ├── testbedv3.py                 single-pair OU optimal-stopping engine (Kalman+CUSUM → OU MLE → a*)
 ├── latest_strategy.py           stable-8 book on the OU engine
-├── merged_strategy.py / merged_friend_ou.py / friend_stable8_ou.py   OU × pairs-book hybrids
+├── merged_strategy.py / merged_ou.py / stable8_ou.py   OU × pairs-book hybrids
 ├── nontestbedv4.py, testbedv2_*.py, top30_testbedv2.py, daniel_filter.py   earlier book generations
 ├── latest_tuner.py              Sobol → BIPOP-CMA-ES tuner, purged walk-forward, Optuna storage
 ├── windowed_tuner.py            CPCV-objective tuner on the JAX kernel
@@ -294,7 +294,7 @@ of any book on days 1001–1500.
 <p align="center"><img src="docs/figures/ou-engine-rtth-nayo.png" width="70%" alt="OU engine on RTTH/NAYO"><br>
 <sub>OU engine on RTTH/NAYO: spread z with flips at ±a*, rolling κ/σ, and cumulative PnL (official-engine score 61.9).</sub></p>
 
-### 4. Hybrids: `merged_strategy.py`, `merged_friend_ou.py`
+### 4. Hybrids: `merged_strategy.py`, `merged_ou.py`
 
 These are the pairs book with the OU engine swapped in on the pairs where it won head-to-head, and they come with seven
 conflict-resolution modes (`shared`, `sleeve`, `ou_flat`, `twopass`, `flat_conflict`, `stronger_vote`, `ml`). The full

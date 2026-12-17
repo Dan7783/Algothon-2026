@@ -30,13 +30,13 @@ from pathlib import Path
 import pandas as pd
 
 # Reuse everything from the existing tuner module
-import auto_goat_tunerv3  # <-- rename this to match your actual filename (without .py)
+import auto_pair_tunerv3  # <-- rename this to match your actual filename (without .py)
                       # e.g., if your file is "auto_tuner.py", use `import auto_tuner as tuner_module`
 
 # Use the same global paths as the tuner
-DB_FILE = auto_goat_tunerv3.DB_FILE
-PRICES_FILE = auto_goat_tunerv3.pricesFile
-RESULTS_DIR = auto_goat_tunerv3.RESULTS_DIR
+DB_FILE = auto_pair_tunerv3.DB_FILE
+PRICES_FILE = auto_pair_tunerv3.pricesFile
+RESULTS_DIR = auto_pair_tunerv3.RESULTS_DIR
 
 
 def get_completed_pairs(db_path):
@@ -62,7 +62,7 @@ def get_completed_pairs(db_path):
 def get_target_pairs(prices_file, pairs_file=None, ordered=False):
     """Determine the full set of pairs we want to have in the DB eventually."""
     if pairs_file:
-        return auto_goat_tunerv3.load_pairs_from_json(pairs_file)
+        return auto_pair_tunerv3.load_pairs_from_json(pairs_file)
 
     df = pd.read_csv(prices_file, sep=r"\s+", header=0, index_col=None, nrows=0)
     symbols = list(df.columns)
@@ -101,16 +101,16 @@ def run_missing_pairs(missing_pairs):
     try:
         with concurrent.futures.ProcessPoolExecutor(
             max_workers=max_workers,
-            initializer=auto_goat_tunerv3.init_worker,
-            initargs=(auto_goat_tunerv3.GLOBAL_CONFIG,),
+            initializer=auto_pair_tunerv3.init_worker,
+            initargs=(auto_pair_tunerv3.GLOBAL_CONFIG,),
         ) as executor:
-            futures = {executor.submit(auto_goat_tunerv3.process_pair_worker, pair): pair for pair in missing_pairs}
+            futures = {executor.submit(auto_pair_tunerv3.process_pair_worker, pair): pair for pair in missing_pairs}
             for future in concurrent.futures.as_completed(futures):
                 pair = futures[future]
                 try:
                     result = future.result()
                     if result:
-                        auto_goat_tunerv3.save_result_to_db(DB_FILE, result)
+                        auto_pair_tunerv3.save_result_to_db(DB_FILE, result)
                         all_sensitivities.append({
                             "pair_name": result["pair_name"],
                             "sensitivities": result["sensitivities_auto"],
@@ -122,7 +122,7 @@ def run_missing_pairs(missing_pairs):
         print("\n[!] Keyboard interrupt detected. Shutting down gracefully...")
 
     if all_sensitivities:
-        auto_goat_tunerv3.print_perturbation_summary(all_sensitivities)
+        auto_pair_tunerv3.print_perturbation_summary(all_sensitivities)
 
 
 def main():
@@ -144,13 +144,13 @@ def main():
     args = parser.parse_args()
 
     # Propagate config into the tuner module's globals
-    auto_goat_tunerv3.GLOBAL_CONFIG.update(vars(args))
-    auto_goat_tunerv3.GLOBAL_CONFIG["run_all_pairs"] = args.pairs_file is None
-    auto_goat_tunerv3.GLOBAL_CONFIG["all_pairs_ordered"] = args.all_pairs_ordered
+    auto_pair_tunerv3.GLOBAL_CONFIG.update(vars(args))
+    auto_pair_tunerv3.GLOBAL_CONFIG["run_all_pairs"] = args.pairs_file is None
+    auto_pair_tunerv3.GLOBAL_CONFIG["all_pairs_ordered"] = args.all_pairs_ordered
 
     # Make sure the DB and results dir exist
     os.makedirs(RESULTS_DIR, exist_ok=True)
-    auto_goat_tunerv3.init_database(DB_FILE)
+    auto_pair_tunerv3.init_database(DB_FILE)
 
     # Validate prices file
     if not Path(PRICES_FILE).exists():
@@ -162,8 +162,8 @@ def main():
     print("=" * 70)
     print(f"Prices file     : {PRICES_FILE}")
     print(f"Database        : {DB_FILE}")
-    print(f"Eval window     : days {auto_goat_tunerv3.GLOBAL_CONFIG['start']}-{auto_goat_tunerv3.GLOBAL_CONFIG['end']}")
-    print(f"Regimes         : {auto_goat_tunerv3.GLOBAL_CONFIG['n_regimes']}")
+    print(f"Eval window     : days {auto_pair_tunerv3.GLOBAL_CONFIG['start']}-{auto_pair_tunerv3.GLOBAL_CONFIG['end']}")
+    print(f"Regimes         : {auto_pair_tunerv3.GLOBAL_CONFIG['n_regimes']}")
     print(f"Pairs file      : {args.pairs_file or '(all possible pairs)'}")
     print(f"Ordered         : {args.all_pairs_ordered}")
     print("=" * 70)

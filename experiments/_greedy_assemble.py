@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""Greedy portfolio assembly under the live 88-pair friend_ou ship book.
+"""Greedy portfolio assembly under the live 88-pair merged_ou ship book.
 
-Base: merged_friend_ou catalog (friend_latest + 35 OU), shared conflict,
+Base: merged_ou catalog (friend_latest + 35 OU), shared conflict,
 CONSENSUS_MARGIN=0.15. Catalog hard-cap is 88 pairs, so candidates are
 *swapped in* for removable base rows (not appended).
 
@@ -32,6 +32,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import json
@@ -48,22 +49,22 @@ PARAM_KEYS = (
     "cov_decay", "ou_window", "kappa_ewma_alpha", "sigma_ewma_alpha",
 )
 RESULTS = "auto_tuning_results"
-BASE_CATALOG = os.path.join(RESULTS, "merged_friend_ou_catalog.json")
-MODULE = "merged_friend_ou"
+BASE_CATALOG = os.path.join(RESULTS, "merged_ou_catalog.json")
+MODULE = "merged_ou"
 MARGIN = "0.15"
 PROTECTED_BOOST = "4.0"
 OU_CONFLICT = "shared"
 WORST_SLOTS = 10  # phase-1 swap targets from LOO ranking
-# Keep low: each merged_friend_ou eval is RAM-heavy; 4-wide LOO got killed (exit -1).
+# Keep low: each merged_ou eval is RAM-heavy; 4-wide LOO got killed (exit -1).
 MAX_WORKERS = int(os.environ.get("GREEDY_WORKERS", "2"))
 # Friend windows (primary judge = OOS 750-1000)
 OOS_START, OOS_END = "750", "1000"
 TRAIN_START, TRAIN_END = "31", "750"
 VAL_START, VAL_END = "501", "750"
-WORK = os.path.join(tempfile.gettempdir(), "_greedy_friend_ou")
+WORK = os.path.join(tempfile.gettempdir(), "_greedy_merged_ou")
 os.makedirs(WORK, exist_ok=True)
 
-# Mirror merged_friend_ou catalog guards (names are orientation-sensitive in
+# Mirror merged_ou catalog guards (names are orientation-sensitive in
 # the module checks; we match unordered keys for candidate filtering / freeze).
 PROTECTED = {
     "AENO-NWIG", "CTGI-EELT", "EORC-NGTE", "HETT-ULXY",
@@ -105,7 +106,7 @@ def row_name(row):
     return f"{row[1]}-{row[2]}"
 
 
-def friend_ou_base_rows():
+def merged_ou_base_rows():
     return [list(r) for r in json.load(open(BASE_CATALOG))]
 
 
@@ -217,7 +218,7 @@ def swap_rows(base_rows, idx, new_row):
 
 def main():
     t0 = time.time()
-    base = friend_ou_base_rows()
+    base = merged_ou_base_rows()
     assert len(base) <= 88
     print(f"base: {MODULE} catalog ({len(base)} rows) "
           f"margin={MARGIN} conflict={OU_CONFLICT} [SWAP mode] "

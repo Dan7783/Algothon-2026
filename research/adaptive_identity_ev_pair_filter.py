@@ -26,6 +26,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+import repo_paths  # noqa: E402,F401
 
 import four_sigmas as strategy
 from research import adaptive_ev_pair_filter as family_model

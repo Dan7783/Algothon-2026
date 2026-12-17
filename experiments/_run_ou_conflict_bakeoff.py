@@ -11,6 +11,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import json
@@ -81,25 +82,25 @@ def run_eval(module: str, start: str, end: str, env: dict[str, str]) -> dict:
 
 def main() -> None:
     cases = [
-        ("friend_baseline", "friend_book_latest", {}),
+        ("friend_baseline", "frozen_book_latest", {}),
         # Current default shared voter (margin 0.15 baked into module default)
-        ("friend_ou_shared", "merged_friend_ou", {"MERGED_OU_CONFLICT": "shared"}),
+        ("merged_ou_shared", "merged_ou", {"MERGED_OU_CONFLICT": "shared"}),
         (
-            "friend_ou_shared_m015",
-            "merged_friend_ou",
+            "merged_ou_shared_m015",
+            "merged_ou",
             {"MERGED_OU_CONFLICT": "shared", "MERGED_CONSENSUS_MARGIN": "0.15"},
         ),
-        ("friend_ou_sleeve", "merged_friend_ou", {"MERGED_OU_CONFLICT": "sleeve"}),
+        ("merged_ou_sleeve", "merged_ou", {"MERGED_OU_CONFLICT": "sleeve"}),
         (
-            "friend_ou_sleeve_demand",
-            "merged_friend_ou",
+            "merged_ou_sleeve_demand",
+            "merged_ou",
             {
                 "MERGED_OU_CONFLICT": "sleeve",
                 "MERGED_OU_SLEEVE_SPLIT": "demand",
             },
         ),
-        ("friend_ou_ou_flat", "merged_friend_ou", {"MERGED_OU_CONFLICT": "ou_flat"}),
-        ("friend_ou_twopass", "merged_friend_ou", {"MERGED_OU_CONFLICT": "twopass"}),
+        ("merged_ou_ou_flat", "merged_ou", {"MERGED_OU_CONFLICT": "ou_flat"}),
+        ("merged_ou_twopass", "merged_ou", {"MERGED_OU_CONFLICT": "twopass"}),
     ]
 
     windows = (("OOS", "801", "1000"), ("full", "200", "1000"))

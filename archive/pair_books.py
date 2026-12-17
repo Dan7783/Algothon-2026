@@ -38,6 +38,11 @@ Env toggle for attribution runs: PAIR_BOOKS_MODE = atlas | full | cusum.
 
 from __future__ import annotations
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+import repo_paths  # noqa: E402,F401
+
 import os
 
 import numpy as np

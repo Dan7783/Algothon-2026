@@ -31,6 +31,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+import repo_paths  # noqa: E402,F401
 
 from research.combine_lab import DLR_LIMIT, N_INST, crash_mask, pair_consensus
 from research.signal_cache import load_or_build, load_prices

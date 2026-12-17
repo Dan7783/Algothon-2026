@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+import repo_paths  # noqa: E402,F401
+
 from research.cusum_legacy.arl_calibration import run_arl_calibration
 from research.cusum_legacy.injection_test import run_smah_ngte_injection
 from research.cusum_legacy.regime_switch import run_smah_ngte_worked_example

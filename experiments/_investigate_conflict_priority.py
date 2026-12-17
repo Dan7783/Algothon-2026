@@ -1,4 +1,4 @@
-"""Investigate pair-pair conflict winners on friend_book_latest.
+"""Investigate pair-pair conflict winners on frozen_book_latest.
 
 For each day/asset where active pairs disagree on sign, record:
   - per-side aggregates: n_pairs, sum/max kappa, sigma proxy, abs_z, priority
@@ -19,6 +19,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import importlib
@@ -61,9 +62,9 @@ def load_prices():
 
 def load_friend():
     for name in list(sys.modules):
-        if name == "friend_book_latest" or name.startswith("friend_book_latest."):
+        if name == "frozen_book_latest" or name.startswith("frozen_book_latest."):
             del sys.modules[name]
-    return importlib.import_module("friend_book_latest")
+    return importlib.import_module("frozen_book_latest")
 
 
 def collect_pair_pair_conflicts(mod, prices, start, end):
@@ -421,16 +422,16 @@ def main():
             agree["kappa"] += 1
 
     # Bake-off: current mode vs priority mode via env on a thin wrapper module.
-    # friend_book_latest hardcodes mode; monkeypatch file copy with env.
+    # frozen_book_latest hardcodes mode; monkeypatch file copy with env.
     print("bake-off book scores...", flush=True)
     # Write tiny override modules
     for mode, fname in (
-        ("we love sussy q", "_tmp_friend_equal.py"),
+        ("equal_votes", "_tmp_friend_equal.py"),
         ("priority", "_tmp_friend_priority.py"),
     ):
-        src = (ROOT / "friend_book_latest.py").read_text(encoding="utf-8")
+        src = (ROOT / "strategies" / "frozen_book_latest.py").read_text(encoding="utf-8")
         src = src.replace(
-            'PAIR_CONFLICT_MODE = "we love sussy q"',
+            'PAIR_CONFLICT_MODE = "equal_votes"',
             f'PAIR_CONFLICT_MODE = "{mode}"',
             1,
         )

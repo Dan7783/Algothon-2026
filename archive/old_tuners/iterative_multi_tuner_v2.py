@@ -32,7 +32,7 @@ parser = argparse.ArgumentParser(
 parser.add_argument("--module", default="testbed", help="Strategy module name to load")
 parser.add_argument("--start", type=int, default=2, help="First day included in score")
 parser.add_argument("--end", type=int, default=500, help="Last day included in score")
-parser.add_argument("--pairs_file", default="pairs.json", help="JSON file containing list of pairs")
+parser.add_argument("--pairs_file", default="screening/pairs.json", help="JSON file containing list of pairs")
 tunerArgs = parser.parse_args()
 
 pricesFile = "./prices.txt"

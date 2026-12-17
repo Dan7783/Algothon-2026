@@ -10,6 +10,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import importlib
@@ -44,9 +45,9 @@ def load_prices():
 
 def load_friend():
     for name in list(sys.modules):
-        if name == "friend_book_latest" or name.startswith("friend_book_latest."):
+        if name == "frozen_book_latest" or name.startswith("frozen_book_latest."):
             del sys.modules[name]
-    return importlib.import_module("friend_book_latest")
+    return importlib.import_module("frozen_book_latest")
 
 
 def collect(mod, prices, start, end):
@@ -229,7 +230,7 @@ def main():
     # post-process in a copied module — simpler: wrap sleeve_breakdown.
 
     # Create flat-on-weak-consensus by modifying return of consensus:
-    src = (ROOT / "friend_book_latest.py").read_text(encoding="utf-8")
+    src = (ROOT / "strategies" / "frozen_book_latest.py").read_text(encoding="utf-8")
     # After consensus computed in sleeve_breakdown, flatten weak |vote|<margin
     needle = "    pair_vote, pair_active, pair_contributors = (\n        _pair_conflict_consensus(candidates)\n    )\n"
     inject = (
@@ -251,7 +252,7 @@ def main():
     book = {"baseline": {}, "flat_m030": {}, "flat_m050": {}, "priority": {}}
     env = clear_env()
     for tag, mod, extra in (
-        ("baseline", "friend_book_latest", {}),
+        ("baseline", "frozen_book_latest", {}),
         ("flat_m030", "_tmp_conflict_flatmargin", {"FRIEND_CONSENSUS_MARGIN": "0.30"}),
         ("flat_m050", "_tmp_conflict_flatmargin", {"FRIEND_CONSENSUS_MARGIN": "0.50"}),
     ):
@@ -268,7 +269,7 @@ def main():
 
     # priority mode module
     pri = src.replace(
-        'PAIR_CONFLICT_MODE = "we love sussy q"',
+        'PAIR_CONFLICT_MODE = "equal_votes"',
         'PAIR_CONFLICT_MODE = "priority"',
         1,
     )

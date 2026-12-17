@@ -10,6 +10,7 @@ _REPO_ROOT = _Path(__file__).resolve().parents[1]
 for _p in (str(_REPO_ROOT), str(_REPO_ROOT / "research"), str(_REPO_ROOT / "archive")):
     if _p not in _sys.path:
         _sys.path.insert(0, _p)
+import repo_paths  # noqa: E402,F401
 # ---------------------------------------------------------------------------
 
 import json

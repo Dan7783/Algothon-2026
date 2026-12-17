@@ -17,6 +17,11 @@ Legacy ``adapt_mode="q_switch"`` (sustained Q×mult) is kept for comparison.
 
 from __future__ import annotations
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+import repo_paths  # noqa: E402,F401
+
 from dataclasses import dataclass
 from enum import IntEnum
 from pathlib import Path

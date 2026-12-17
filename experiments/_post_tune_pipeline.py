@@ -9,6 +9,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import argparse
@@ -22,7 +23,7 @@ import tempfile
 WORKSPACE_DB = "auto_tuning_results/optuna_catalog88.db"
 TEMP_DB = os.path.join(tempfile.gettempdir(), "optuna_catalog88.db")
 LITERAL_TXT = "auto_tuning_results/_merged_literal.txt"
-STRATEGY = "merged_strategy.py"
+STRATEGY = "strategies/merged_strategy.py"
 
 
 def main():

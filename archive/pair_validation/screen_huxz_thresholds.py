@@ -8,10 +8,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 for module_dir in (ROOT, ROOT / "research", ROOT / "archive"):
     if str(module_dir) not in sys.path:
         sys.path.insert(0, str(module_dir))
+import repo_paths  # noqa: E402,F401
 
 import archive.old_tuners.daniel_filter as dfil
 from pair_book_lab import load_raw_prices

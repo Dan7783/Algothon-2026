@@ -1,4 +1,4 @@
-# Portable additions from merged_friend_ou
+# Portable additions from merged_ou
 
 > **Source:** `analysis_outputs/four_sigmas_ou_additions/report_margin_grid.md` in the team's working repository (relocated here for the public release).
 
