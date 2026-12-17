@@ -9,6 +9,9 @@ and **102 written research reports**, all collected here. The code is the least 
 the reports, which mostly record ideas that looked like alpha and turned out to be selection bias, and how we caught them.
 
 > **TL;DR**
+> * **Post-mortem (December 2026):** Benjamini–Hochberg correction keeps only **12 of our 88 pairs**. On 500 unseen days
+>   those 12 kept 92% of their daily P&L and the other 76 lost 74%. Adding the corrected pairs to our submission's
+>   forecast would have raised its score from **724 to 1,032**. [Read it below](#post-mortem-which-pairs-were-real).
 > * **Final submission:** [`random_strat1.py`](random_strat1.py) (v14). It forecasts next-day returns with a ridge-regularised,
 >   rank-5 cross-sectional VAR, turns the forecast into a shrunk-covariance Markowitz direction averaged over six ridge
 >   strengths, then trades the sign at the full position limit with a \$2k hysteresis band.
@@ -21,20 +24,47 @@ the reports, which mostly record ideas that looked like alpha and turned out to 
 
 ---
 
+## Post-mortem: which pairs were real?
+
+Our pairs book held 88 of the 1,225 possible stock pairs, and our final submission held none. Testing that many pairs at
+p < 0.05 lets about 61 through by chance alone. After the competition we applied Benjamini–Hochberg correction at 1%,
+using days 1–1000 only, and checked the result on days 1001–1500, which the book had never seen.
+
+<p align="center"><img src="docs/figures/pair-fdr-postmortem.png" alt="Left: the 12 pairs that pass the correction went from $434 to $398 a day, and the 76 that fail went from $1,211 to $315. Right: adding corrected pairs to the submission lifts its score from 724 to 1,032, and adding uncorrected pairs leaves it at 726."></p>
+
+| Official score | 501–750 | 751–1000 | **1001–1500** | Sharpe on 1001–1500 |
+|---|---:|---:|---:|---:|
+| Submission ([`random_strat1.py`](random_strat1.py)) | 766 | 924 | **724** | 5.24 |
+| + every pair with p < 0.05 | 722 | 876 | **726** | 5.67 |
+| + pairs that pass the correction ([`random_strat1_pairs.py`](random_strat1_pairs.py)) | 1,061 | 1,025 | **1,032** | 7.60 |
+
+* **The correction is what matters.** Any level from 0.1% to 10% scores between 1,013 and 1,046 on days 1001–1500.
+* **We had run this correction and misread it.** Our screener tested each pair on five 120-day windows, and none of the
+  6,125 tests passed. We decided the correction was too strict. The windows were too short: the same 600 days tested in
+  one piece keep nine pairs.
+* **This is hindsight, not an out-of-sample score.** We ran it after days 1001–1500 were released, and the idea of
+  adding corrected pairs to a lead-lag forecast came from the winning team's presentation.
+
+Full write-up: [false-discovery post-mortem](docs/05-validation-and-overfitting/false-discovery-postmortem.md).
+Reproduce it with `python experiments/_pair_fdr_postmortem.py`.
+
+---
+
 ## Contents
 
-1. [Results at a glance](#results-at-a-glance)
-2. [The competition](#the-competition)
-3. [Team and attribution](#team-and-attribution)
-4. [Repository layout](#repository-layout)
-5. [Quick start](#quick-start)
-6. [Strategy architecture](#strategy-architecture)
-7. [Tuning and validation infrastructure](#tuning-and-validation-infrastructure)
-8. [What we learned: fourteen findings](#what-we-learned-fourteen-findings)
-9. [Research library: every report](#research-library-every-report)
-10. [Papers and references](#papers-and-references)
-11. [Provenance, caveats and honesty notes](#provenance-caveats-and-honesty-notes)
-12. [Acknowledgements](#acknowledgements)
+1. [Post-mortem: which pairs were real?](#post-mortem-which-pairs-were-real)
+2. [Results at a glance](#results-at-a-glance)
+3. [The competition](#the-competition)
+4. [Team and attribution](#team-and-attribution)
+5. [Repository layout](#repository-layout)
+6. [Quick start](#quick-start)
+7. [Strategy architecture](#strategy-architecture)
+8. [Tuning and validation infrastructure](#tuning-and-validation-infrastructure)
+9. [What we learned: fourteen findings](#what-we-learned-fourteen-findings)
+10. [Research library: every report](#research-library-every-report)
+11. [Papers and references](#papers-and-references)
+12. [Provenance, caveats and honesty notes](#provenance-caveats-and-honesty-notes)
+13. [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -111,7 +141,7 @@ commit history (~120 commits) and the files each person drove. Several research 
 | | Primary areas |
 |---|---|
 | **Alex Bray** ([@AlexnBray](https://github.com/AlexnBray)) | The `four_sigmas` book (pair voting, ridge VAR sleeve, deadlock overlay, ALGO residual basket) and the `testbedv2` line. Most of the research reports in [`docs/`](docs/): validation protocol, synthetic nulls, generator forensics, signal overlap, deadlocks, ALGO studies, ridge studies, literature briefs. Most notebooks, the Discord pair-review bot, and the `random_strat1` submission lineage. |
-| **Daniel** ([@Dan7783](https://github.com/Dan7783)) | The OU optimal-stopping pair engine (`testbedv3`, `latest_strategy`) and the tuning stack (Sobol → BIPOP-CMA-ES with purged walk-forward, CPCV objective, JAX backtest kernel, HDBSCAN trial medoids). The universe pair screener and verification pipeline (placebo cohort, BH-FDR, deflated Sharpe). The hybrid books (`merged_strategy`, `merged_friend_ou`), the OU-engine diagnosis, CPCV of the submission, the fresh-data decay study, the first-generation tuners in `archive/old_tuners/`, and early pairs analysis. |
+| **Daniel** ([@Dan7783](https://github.com/Dan7783)) | The OU optimal-stopping pair engine (`testbedv3`, `latest_strategy`) and the tuning stack (Sobol → BIPOP-CMA-ES with purged walk-forward, CPCV objective, JAX backtest kernel, HDBSCAN trial medoids). The universe pair screener and verification pipeline (placebo cohort, BH-FDR, deflated Sharpe). The hybrid books (`merged_strategy`, `merged_friend_ou`), the OU-engine diagnosis, CPCV of the submission, the fresh-data decay study, the false-discovery post-mortem, the first-generation tuners in `archive/old_tuners/`, and early pairs analysis. |
 
 In the code, the "friend book" (`friend_book*.py`) means Alex's pairs book as seen from Daniel's hybrid experiments.
 Reports often say "the user". That is whichever of us was directing the analysis, because many reports were drafted
@@ -127,6 +157,7 @@ with AI coding assistants under our direction (see [provenance notes](#provenanc
 ├── prices.txt                   51 instruments × 1,500 days (competition data)
 │
 ├── random_strat1.py             FINAL SUBMISSION (v14): λ-ensemble Markowitz direction on a ridge VAR
+├── random_strat1_pairs.py       post-mortem: the submission plus FDR-corrected pairs (never submitted)
 ├── random_strat1_v10.py         previous submission (single λ)
 ├── four_sigmas.py               88-pair vote book + ridge VAR + ALGO residual basket
 ├── four_sigmas_{ev,moneyness,asset_moneyness,daily_moneyness}.py   conflict-resolution variants
@@ -144,9 +175,9 @@ with AI coding assistants under our direction (see [provenance notes](#provenanc
 ├── algo_combo_ic_sleeve.py      ALGO-combo IC sleeve used in CPCV studies
 ├── aggregation/                 model-free signal-aggregation methods (equal, softmax, Kelly, running count…)
 ├── overfit/                     Novy-Marx (2015) multi-signal critical values
-├── tests/                       pytest suite (143 tests)
+├── tests/                       pytest suite (145 tests)
 │
-├── docs/                        102 research reports + 43 figures (see the catalogue below)
+├── docs/                        102 research reports, the post-mortem and 44 figures (see the catalogue below)
 ├── research/                    ~130 research scripts (+ cointegration/, cusum_legacy/, pairs_analysis/)
 ├── experiments/                 drivers for the OU-engine / hybrid / CPCV studies
 ├── notebooks/                   11 executed research notebooks
@@ -167,6 +198,9 @@ pip install -r requirements.txt                          # numpy, pandas, scipy,
 
 # score the submission on the unseen block
 python eval.py --module random_strat1 --start 1001 --end 1500
+
+# the submission plus FDR-corrected pairs (post-mortem)
+python eval.py --module random_strat1_pairs --start 1001 --end 1500
 
 # the pairs book, the OU stable-8 book, and the test suite
 python eval.py --module four_sigmas --start 751 --end 1000
@@ -314,7 +348,8 @@ The pairs book scored **878** on the 501–750 window we had been selecting on a
 a 32% haircut. Under a strict train-only protocol, per-pair tuning bought **+14.0** on train blocks and lost **−15.5**
 held-out. A winner's-curse experiment showed the top selection decile loses **70%** of its edge out of sample. On the
 fresh days 1001–1500 the structural core lost 4% while the score-selected pairs lost 69%.
-→ [overfit reduction](docs/05-validation-and-overfitting/overfit-reduction.md) ·
+→ [false-discovery post-mortem](docs/05-validation-and-overfitting/false-discovery-postmortem.md) ·
+[overfit reduction](docs/05-validation-and-overfitting/overfit-reduction.md) ·
 [per-pair tuning verdict](docs/05-validation-and-overfitting/per-pair-tuning-verdict.md) ·
 [seasonality & winner's curse](docs/01-data-and-market-structure/seasonality-and-reversal.md) ·
 [top-30 OOS decay](docs/05-validation-and-overfitting/top30-oos-decay.md)
@@ -431,8 +466,8 @@ could not see this coming, because CPCV of a frozen book cannot undo selection t
 
 ## Research library: every report
 
-All 102 reports, grouped by theme. Each file starts with a provenance line giving its original path in the working repo,
-and reports that produced a diagnostic figure embed it at the end. The windows used throughout: **1–250** warm-up,
+All 102 reports from the competition plus the later post-mortem, grouped by theme. Each file starts with a provenance
+line giving its original path in the working repo, and reports that produced a diagnostic figure embed it at the end. The windows used throughout: **1–250** warm-up,
 **251–500** train (blocks 251–375 / 376–500), **501–750** burned validation, **751–1000** exposed or "contaminated",
 **1001–1500** fresh.
 
@@ -506,6 +541,7 @@ and reports that produced a diagnostic figure embed it at the end. The windows u
 
 | Report | Summary |
 |---|---|
+| [False-discovery post-mortem](docs/05-validation-and-overfitting/false-discovery-postmortem.md) | Written after the competition. 12 of 88 pairs pass Benjamini–Hochberg and held up on unseen days. Why our own correction found nothing, and what the corrected pairs add to the submission. |
 | [Validation protocol](docs/05-validation-and-overfitting/validation-protocol.md) | The pre-registered rules adopted after 878 → 599 (finding 3). |
 | [Overfit reduction](docs/05-validation-and-overfitting/overfit-reduction.md) | Where the ~235 fitted numbers live and which earn. A shared config keeps the floor with 4× fewer parameters. |
 | [Per-pair tuning verdict](docs/05-validation-and-overfitting/per-pair-tuning-verdict.md) | Strict prospective test: +14.0 train, −15.5 held-out. Not applied. |

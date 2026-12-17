@@ -1,7 +1,7 @@
 # docs/
 
-All 102 research reports from the project, grouped by theme. The annotated catalogue, with a one-line summary
-of every report, is in the [main README](../README.md#research-library-every-report).
+All 102 research reports from the project, plus a post-mortem written after the competition, grouped by theme. The
+annotated catalogue, with a one-line summary of every report, is in the [main README](../README.md#research-library-every-report).
 
 | Folder | Theme |
 |---|---|
@@ -17,8 +17,8 @@ of every report, is in the [main README](../README.md#research-library-every-rep
 | [`09-algo-instrument/`](09-algo-instrument/) | Instrument 0 (ALGO): market proxy, residual basket, forecasts |
 | [`figures/`](figures/) | Figures embedded in the reports and the main README |
 
-Every report opens with a provenance line naming its original location in the working repository. Script paths
-inside the reports were updated to this repo's layout.
+Every report opens with a provenance line naming its original location in the working repository (the post-mortem was
+written here). Script paths inside the reports were updated to this repo's layout.
 
 ## Where each report came from
 

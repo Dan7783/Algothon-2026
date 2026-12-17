@@ -33,6 +33,7 @@ quoted in the docs).
 | [`_investigate_good_book_stable8.py`](_investigate_good_book_stable8.py) | Score the small "honest" 8-pair book (protected-7 union stable-8, since the |
 | [`_investigate_new_oos_decay.py`](_investigate_new_oos_decay.py) | Per-pair desired-PnL attribution for four_sigmas.py on the newly extended |
 | [`_pair_attribution.py`](_pair_attribution.py) | Per-pair attribution for merged_strategy book variants. |
+| [`_pair_fdr_postmortem.py`](_pair_fdr_postmortem.py) | False-discovery post-mortem: which of our 88 pairs were real, and what did it cost? |
 | [`_post_tune_pipeline.py`](_post_tune_pipeline.py) | Post-tuning pipeline: archive db, regenerate merged catalog with tuned |
 | [`_probe_ridge_lamset.py`](_probe_ridge_lamset.py) | Quick probe: average friend_book ridge predictions over a LAMBDA set. |
 | [`_profile_window.py`](_profile_window.py) | Profile a single windowed-tuner objective evaluation. |
