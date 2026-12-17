@@ -27,7 +27,7 @@ selection-optimistic. The placebo arm never touched OOS during selection, so the
 placebo comparison is the least biased evidence in this report.
 
 Usage:
-    python verify_pairs.py \
+    python screening/verify_pairs.py \
         --screen auto_tuning_results/screen_train.json \
         --screen_oos auto_tuning_results/screen_oos.json \
         --tuning auto_tuning_results/screen_tuning_results.json \

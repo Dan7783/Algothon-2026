@@ -6,6 +6,7 @@ so treat this folder as read-only history.
 
 | Folder | Contents |
 |---|---|
+| [`earlier_books/`](earlier_books/) | The books that came before the current ones (`testbedv2*`, `nontestbedv4`, `daniel_filter`). Some research scripts still use them. |
 | [`legacy/`](legacy/) | Earlier books (`adaptive_four_sigmas`, `robust_hybrid_v2`, `slim_book`, `simple_pairs`, `lean_pairs`, single-pair traders) and the first submission wrappers. |
 | [`old_tuners/`](old_tuners/) | The first generation of Optuna / CMA-ES tuners and testbeds (`pair_tuner*`, `phystuner`, `iterative_multi_tuner*`, `single_pair_tuner`) plus the hand-review pair lists. |
 | [`pair_validation/`](pair_validation/) | Per-candidate screening and validation harnesses from the seed-explorer phase. |

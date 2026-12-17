@@ -36,10 +36,10 @@ pairs file with the top-N new pairs plus a seeded random placebo cohort (pairs t
 failed the screen) used downstream as the pipeline-level noise control.
 
 Usage:
-    python pair_screener.py --start 201 --end 800 --n_windows 5 \
+    python screening/pair_screener.py --start 201 --end 800 --n_windows 5 \
         --out auto_tuning_results/screen_train.json \
         --pairs_out auto_tuning_results/pairs_screened.json
-    python pair_screener.py --smoke            # quick 40-pair sanity run
+    python screening/pair_screener.py --smoke            # quick 40-pair sanity run
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 # research/
 
 Research scripts behind almost every report in [`docs/`](../docs/). Run them from the repo root,
-`python research/<script>.py` (most carry a small path bootstrap so root modules import). Outputs land in
+`python research/<script>.py` (they find the strategy modules through [`repo_paths.py`](../repo_paths.py)). Outputs land in
 `analysis_outputs/` or `cusum_output/`, which are created on demand. The reports those runs produced were
 moved to `docs/`.
 
@@ -107,7 +107,6 @@ and a bot token in your environment; see `.env.discord.example`).
 | [`pair_discovery_research.py`](pair_discovery_research.py) | Configurable, causal pair-discovery ablation around ``teamName``. |
 | [`pair_hedge_execution_audit.py`](pair_hedge_execution_audit.py) | Audit whether Four Sigmas executes its pair signals as hedged spreads. |
 | [`protected_hit_rate.py`](protected_hit_rate.py) | Hit rate of the 7 protected pairs, and whether their 96.6% veto is earned. |
-| [`random_strat1_algo_attribution.py`](random_strat1_algo_attribution.py) | Attribute the directly traded ALGO leg inside ``random_strat1``. |
 | [`regime_gated_pairs.py`](regime_gated_pairs.py) | Can the regime-drift finding refine the PAIRS signal for OOS? |
 | [`ridge_conflict_policy_research.py`](ridge_conflict_policy_research.py) | Select a simple conflict policy for the new standalone ridge parameters. |
 | [`ridge_parameter_conflict_attribution.py`](ridge_parameter_conflict_attribution.py) | Attribute ridge parameter performance and pair-conflict delivery. |

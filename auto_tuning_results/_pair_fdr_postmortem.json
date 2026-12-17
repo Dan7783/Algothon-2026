@@ -1,0 +1,271 @@
+{
+  "screen": {
+    "pairs": 1225,
+    "raw_5%": 101,
+    "expected_by_chance": 61,
+    "bh_1%": 12
+  },
+  "book": {
+    "pass": {
+      "pairs": 12,
+      "per_day_31_1000": 434.0,
+      "per_day_1001_1500": 397.8,
+      "change": -0.083,
+      "losing_after": 0
+    },
+    "fail": {
+      "pairs": 76,
+      "per_day_31_1000": 1210.9,
+      "per_day_1001_1500": 315.2,
+      "change": -0.74,
+      "losing_after": 22
+    }
+  },
+  "pairs_passing": [
+    "AENO-NWIG",
+    "HETT-ULXY",
+    "HUXZ-ACAC",
+    "SMAH-ILVX",
+    "EORC-NGTE",
+    "RTTH-NAYO",
+    "CTGI-EELT",
+    "FWWG-BLBT",
+    "ALUT-CCNS",
+    "ACIX-ITPA",
+    "MTNS-BENI",
+    "MHRM-EAFC"
+  ],
+  "power": [
+    {
+      "screen": "last 120 days",
+      "tests": 1225,
+      "raw_5%": 72,
+      "bh_1%": 0,
+      "bh_10%": 0
+    },
+    {
+      "screen": "last 250 days",
+      "tests": 1225,
+      "raw_5%": 83,
+      "bh_1%": 0,
+      "bh_10%": 1
+    },
+    {
+      "screen": "last 500 days",
+      "tests": 1225,
+      "raw_5%": 86,
+      "bh_1%": 3,
+      "bh_10%": 11
+    },
+    {
+      "screen": "last 750 days",
+      "tests": 1225,
+      "raw_5%": 102,
+      "bh_1%": 11,
+      "bh_10%": 15
+    },
+    {
+      "screen": "last 1000 days",
+      "tests": 1225,
+      "raw_5%": 101,
+      "bh_1%": 12,
+      "bh_10%": 16
+    },
+    {
+      "screen": "days 201-800, five 120-day windows",
+      "tests": 6125,
+      "raw_5%": 441,
+      "bh_1%": 0,
+      "bh_10%": 0
+    },
+    {
+      "screen": "days 201-800, one 600-day window",
+      "tests": 1225,
+      "raw_5%": 84,
+      "bh_1%": 9,
+      "bh_10%": 14
+    }
+  ],
+  "null": {
+    "draws": 200,
+    "raw_5%_mean": 54.2,
+    "raw_5%_range_90%": [
+      29,
+      92
+    ],
+    "bh_1%_mean": 0.005
+  },
+  "scores": {
+    "501-750": {
+      "all_88": {
+        "score": 1057.63,
+        "sharpe": 9.9,
+        "gain_per_day_over_all_88": {
+          "mean": 0,
+          "ci_95%": [
+            0,
+            0
+          ]
+        }
+      },
+      "pass_12": {
+        "score": 813.05,
+        "sharpe": 7.92,
+        "gain_per_day_over_all_88": {
+          "mean": -242,
+          "ci_95%": [
+            -400,
+            -89
+          ]
+        }
+      },
+      "most_profitable_12": {
+        "score": 796.98,
+        "sharpe": 7.63,
+        "gain_per_day_over_all_88": {
+          "mean": -258,
+          "ci_95%": [
+            -423,
+            -93
+          ]
+        }
+      },
+      "no_pairs": {
+        "score": 528.34,
+        "sharpe": 5.03,
+        "gain_per_day_over_all_88": {
+          "mean": -519,
+          "ci_95%": [
+            -683,
+            -359
+          ]
+        }
+      },
+      "fail_76": {
+        "score": 963.56,
+        "sharpe": 9.32,
+        "gain_per_day_over_all_88": {
+          "mean": -94,
+          "ci_95%": [
+            -170,
+            -18
+          ]
+        }
+      }
+    },
+    "751-1000": {
+      "all_88": {
+        "score": 986.31,
+        "sharpe": 8.85,
+        "gain_per_day_over_all_88": {
+          "mean": 0,
+          "ci_95%": [
+            0,
+            0
+          ]
+        }
+      },
+      "pass_12": {
+        "score": 843.62,
+        "sharpe": 7.32,
+        "gain_per_day_over_all_88": {
+          "mean": -140,
+          "ci_95%": [
+            -310,
+            27
+          ]
+        }
+      },
+      "most_profitable_12": {
+        "score": 771.4,
+        "sharpe": 6.41,
+        "gain_per_day_over_all_88": {
+          "mean": -209,
+          "ci_95%": [
+            -386,
+            -29
+          ]
+        }
+      },
+      "no_pairs": {
+        "score": 577.1,
+        "sharpe": 4.46,
+        "gain_per_day_over_all_88": {
+          "mean": -393,
+          "ci_95%": [
+            -625,
+            -166
+          ]
+        }
+      },
+      "fail_76": {
+        "score": 775.96,
+        "sharpe": 6.88,
+        "gain_per_day_over_all_88": {
+          "mean": -207,
+          "ci_95%": [
+            -294,
+            -121
+          ]
+        }
+      }
+    },
+    "1001-1500": {
+      "all_88": {
+        "score": 574.9,
+        "sharpe": 5.32,
+        "gain_per_day_over_all_88": {
+          "mean": 0,
+          "ci_95%": [
+            0,
+            0
+          ]
+        }
+      },
+      "pass_12": {
+        "score": 736.6,
+        "sharpe": 6.84,
+        "gain_per_day_over_all_88": {
+          "mean": 157,
+          "ci_95%": [
+            55,
+            259
+          ]
+        }
+      },
+      "most_profitable_12": {
+        "score": 684.54,
+        "sharpe": 6.1,
+        "gain_per_day_over_all_88": {
+          "mean": 108,
+          "ci_95%": [
+            1,
+            216
+          ]
+        }
+      },
+      "no_pairs": {
+        "score": 502.52,
+        "sharpe": 4.4,
+        "gain_per_day_over_all_88": {
+          "mean": -67,
+          "ci_95%": [
+            -198,
+            63
+          ]
+        }
+      },
+      "fail_76": {
+        "score": 367.34,
+        "sharpe": 3.52,
+        "gain_per_day_over_all_88": {
+          "mean": -198,
+          "ci_95%": [
+            -268,
+            -129
+          ]
+        }
+      }
+    }
+  }
+}

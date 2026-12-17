@@ -14,10 +14,10 @@ comparably to Euclidean distances (max_cov_inflate spans 1e2-1e8 raw).
 The DB is opened read-only so this never interferes with a running tuner.
 
 Standalone CLI:
-    python cluster_medoid.py --study RTTH-NAYO
-    python cluster_medoid.py --all
-    python cluster_medoid.py --study RTTH-NAYO --trajectory
-    python cluster_medoid.py --study RTTH-NAYO --augment   # verify sparse peaks via perturbation
+    python tuning/cluster_medoid.py --study RTTH-NAYO
+    python tuning/cluster_medoid.py --all
+    python tuning/cluster_medoid.py --study RTTH-NAYO --trajectory
+    python tuning/cluster_medoid.py --study RTTH-NAYO --augment   # verify sparse peaks via perturbation
 Programmatic:
     from cluster_medoid import find_best_cluster_medoid
 """

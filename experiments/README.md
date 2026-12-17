@@ -3,11 +3,10 @@
 One-off drivers behind the OU-engine, hybrid-book, CPCV and conflict-resolution studies
 (mostly the work written up in [`docs/06-ou-engine-and-tuning/`](../docs/06-ou-engine-and-tuning/)).
 In the working repo these lived at the root with a leading underscore; they were moved here for the
-public release and given a small path bootstrap so they still import the strategy modules from the
-repo root. **Run them from the repo root**, e.g.
+public release and find the strategy modules through [`repo_paths.py`](../repo_paths.py). **Run them from the repo root**, e.g.
 
 ```bash
-python experiments/_run_cpcv.py --module random_strat1 --start 251 --end 1000
+python experiments/_run_cpcv.py --module four_sigmas --start 251 --end 1000
 python experiments/_investigate_new_oos_decay.py
 ```
 
@@ -27,13 +26,12 @@ quoted in the docs).
 | [`_eval_ou_search_individual.py`](_eval_ou_search_individual.py) | Individual success evaluation for the 80-pair OU search. |
 | [`_factor_check.py`](_factor_check.py) | Reality check: are the pairs real, or factor exposure in disguise? |
 | [`_greedy_assemble.py`](_greedy_assemble.py) | Greedy portfolio assembly under the live 88-pair merged_ou ship book. |
-| [`_investigate_combined_stable8_markowitz.py`](_investigate_combined_stable8_markowitz.py) | Combined sleeve book: stable-8 pairs get protected, exclusive control of |
 | [`_investigate_conflict_followup.py`](_investigate_conflict_followup.py) | Follow-up: conflict labels from isolated pair-leg PnL, not asset returns. |
 | [`_investigate_conflict_priority.py`](_investigate_conflict_priority.py) | Investigate pair-pair conflict winners on frozen_book_latest. |
 | [`_investigate_good_book_stable8.py`](_investigate_good_book_stable8.py) | Score the small "honest" 8-pair book (protected-7 union stable-8, since the |
 | [`_investigate_new_oos_decay.py`](_investigate_new_oos_decay.py) | Per-pair desired-PnL attribution for four_sigmas.py on the newly extended |
 | [`_pair_attribution.py`](_pair_attribution.py) | Per-pair attribution for merged_strategy book variants. |
-| [`_pair_fdr_postmortem.py`](_pair_fdr_postmortem.py) | False-discovery post-mortem: which of our 88 pairs were real, and what did it cost? |
+| [`_pair_fdr_postmortem.py`](_pair_fdr_postmortem.py) | False-discovery post-mortem: which of our 88 pairs were real, and what did the rest cost? |
 | [`_post_tune_pipeline.py`](_post_tune_pipeline.py) | Post-tuning pipeline: archive db, regenerate merged catalog with tuned |
 | [`_probe_ridge_lamset.py`](_probe_ridge_lamset.py) | Quick probe: average frozen_book ridge predictions over a LAMBDA set. |
 | [`_profile_window.py`](_profile_window.py) | Profile a single windowed-tuner objective evaluation. |

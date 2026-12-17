@@ -1,6 +1,6 @@
 """Quick probe: average frozen_book ridge predictions over a LAMBDA set.
 
-Mirrors v14's idea on the live ridge sleeve only (pairs / ALGO residual unchanged).
+Averages the live ridge sleeve over several penalties (pairs / ALGO residual unchanged).
 Compares single RIDGE_LAM=1.52 vs unit-normalised prediction average over LAMSET.
 """
 from __future__ import annotations
