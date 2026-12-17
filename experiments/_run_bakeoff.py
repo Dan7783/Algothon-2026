@@ -15,6 +15,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import argparse
@@ -38,12 +39,12 @@ PAIRS_ALL = json.load(open(os.path.join(ROOT, "experiments", "_bakeoff_pairs.jso
 PAIRS_LT = json.load(open(os.path.join(ROOT, "experiments", "_bakeoff_lt7.json")))
 
 PHASES = {
-    "lt": {"pairs": PAIRS_LT, "tuner": "latest_tuner.py", "extra": []},
-    "wcurrent": {"pairs": PAIRS_ALL, "tuner": "windowed_tuner.py",
+    "lt": {"pairs": PAIRS_LT, "tuner": "tuning/latest_tuner.py", "extra": []},
+    "wcurrent": {"pairs": PAIRS_ALL, "tuner": "tuning/windowed_tuner.py",
                  "extra": ["--norm_mode", "percentile", "--std_lambda", "1.0", "--embargo", "10"]},
-    "wratio": {"pairs": PAIRS_ALL, "tuner": "windowed_tuner.py",
+    "wratio": {"pairs": PAIRS_ALL, "tuner": "tuning/windowed_tuner.py",
                "extra": ["--norm_mode", "ratio", "--std_lambda", "1.0", "--embargo", "10"]},
-    "wstd0": {"pairs": PAIRS_ALL, "tuner": "windowed_tuner.py",
+    "wstd0": {"pairs": PAIRS_ALL, "tuner": "tuning/windowed_tuner.py",
               "extra": ["--norm_mode", "percentile", "--std_lambda", "0", "--embargo", "0"]},
 }
 GROUPS = [["lt", "wcurrent"], ["wratio", "wstd0"]]
@@ -61,7 +62,7 @@ def spawn(phase, pair):
            "--pairs_file", pair_file,
            "--db_file", os.path.join(pdir, f"{name}.db"),
            "--out_file", os.path.join(pdir, f"{name}.json")]
-    if cfg["tuner"] == "windowed_tuner.py":
+    if cfg["tuner"] == "tuning/windowed_tuner.py":
         cmd += ["--workers", "1"] + cfg["extra"]
     log = open(os.path.join(pdir, f"{name}.log"), "w")
     return name, subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=ROOT), log
@@ -82,7 +83,7 @@ def merge_phase(phase):
         json.dump(merged, f, indent=4)
     print(f"  [{phase}] merged {len(merged)} pair results -> {out_json}")
 
-    if PHASES[phase]["tuner"] != "windowed_tuner.py":
+    if PHASES[phase]["tuner"] != "tuning/windowed_tuner.py":
         return
     # Merge into a TEMP DB on the local disk first: per-trial inserts with fsync are
     # the dominant cost, and doing them on OneDrive makes the merge crawl. The finished

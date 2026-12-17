@@ -6,12 +6,12 @@
 **Status:** CORRECTED — prior “1057 beats friend OOS” is **REJECTED as OOS-overfit**,
 not a ship success. New primary metric is **in-sample book score 31–750**.
 **Success criterion (STRICT, user correction):**
-1. **Primary:** beat `friend_book_latest` on **31–750** (~926.94 / reported 928.10).
+1. **Primary:** beat `frozen_book_latest` on **31–750** (~926.94 / reported 928.10).
 2. **Secondary:** stay competitive on val **501–750** (~1042 / 1045).
 3. **OOS 750–1000 is verification only** — never LOO/greedy/prune/select margin or
    exit mode by max OOS.
-**Friend book reference:** `friend_book_latest.py` (canonical). Older snapshot kept as
-`friend_book.py`. See `FRIEND_BOOK_REFERENCE.md` for the conflict-layer diff.
+**Friend book reference:** `frozen_book_latest.py` (canonical). Older snapshot kept as
+`frozen_book.py`. See `FRIEND_BOOK_REFERENCE.md` for the conflict-layer diff.
 
 ---
 
@@ -30,7 +30,7 @@ not a ship success. New primary metric is **in-sample book score 31–750**.
   hits train **950** (> friend 927) but **fails val** (832 vs 1042) and **OOS decays
   hard** (806). Val accuracy ≈0.50 → not a honest ship. Simpler `flat_conflict` /
   `stronger_vote` do not beat friend train.
-- **Honest best under new criterion:** still **`friend_book_latest`**. No hybrid yet
+- **Honest best under new criterion:** still **`frozen_book_latest`**. No hybrid yet
   beats friend train *and* stays competitive on val. Closest honest OU sleeve:
   12 train-standalone winners → train **861** / val **879** / OOS **912**.
 
@@ -42,11 +42,11 @@ not a ship success. New primary metric is **in-sample book score 31–750**.
 2. 76 legacy catalog pairs tuned on the OU engine; 31 beat z-band on desired OOS.
 3. `experiments/_build_merged_catalog.py` → `merged_strategy.py` (earlier hybrid on old friend layer).
 4. `experiments/_pair_attribution.py`: desired-vs-realized PnL, flip/suppression rates.
-5. **NEW:** `friend_book_latest.py` — friend's latest paste (ridge-confirm, deadlock
+5. **NEW:** `frozen_book_latest.py` — friend's latest paste (ridge-confirm, deadlock
    overlay 1.0, ALGO residual).
-6. **NEW:** `experiments/_build_merged_friend_ou.py` → `merged_friend_ou.py` — latest friend
+6. **NEW:** `experiments/_build_merged_ou.py` → `merged_ou.py` — latest friend
    skeleton + 35 OU winners (31 hard + 4 extras).
-7. **NEW:** `experiments/_run_friend_ou_bakeoff.py` / `experiments/_run_friend_ou_attribution.py` — pinned-env
+7. **NEW:** `experiments/_run_merged_ou_bakeoff.py` / `experiments/_run_merged_ou_attribution.py` — pinned-env
    portfolio bake-off + conflict ablations.
 8. `pair_screener.py` → 80 fresh OU-friendly candidates still tuning (do not block).
 
@@ -124,17 +124,17 @@ the friend's validated protected set without a clean z-band vs OU head-to-head i
 this book. Negative reject cohorts absent from the friend book were not added.
 
 **Hybrid catalog:** 88 pairs = **35 OU + 53 z-band**
-(`auto_tuning_results/merged_friend_ou_catalog.json` /
-`merged_friend_ou_meta.json`).
+(`auto_tuning_results/merged_ou_catalog.json` /
+`merged_ou_meta.json`).
 
 ### 3.3 Re-check under friend_latest skeleton
 
-Attribution (`_friend_ou_attribution.json`), days 200–1000, OOS from 801:
+Attribution (`_merged_ou_attribution.json`), days 200–1000, OOS from 801:
 
 | Book | Desired OOS | Realized book OOS | Gap | Flips |
 |---|---|---|---|---|
-| friend_book_latest | 249,442 | 170,400 | 31.7% | 13,513 |
-| merged_friend_ou | **300,546** | 164,806 | **45.2%** | **26,151** |
+| frozen_book_latest | 249,442 | 170,400 | 31.7% | 13,513 |
+| merged_ou | **300,546** | 164,806 | **45.2%** | **26,151** |
 
 Desired OOS **+51k** with OU winners → individual success holds under the new
 portfolio layer. The extra desired is mostly **destroyed by more flips**.
@@ -170,8 +170,8 @@ MMBT-RTTH (16.0), CUBO-NGTE (14.4). Individual OOS ≠ portfolio add — many
 positive standalones will conflict with the live book.
 
 **Greedy assembly:** `experiments/_greedy_assemble.py` rewired to live ship base
-`merged_friend_ou` (shared + margin 0.15). Append is impossible (hard 88-pair
-cap in `merged_friend_ou.py`), so assembly is **swap-mode**: LOO-rank removable
+`merged_ou` (shared + margin 0.15). Append is impossible (hard 88-pair
+cap in `merged_ou.py`), so assembly is **swap-mode**: LOO-rank removable
 slots, try each candidate into the worst 10, then sequential improving swaps.
 Protected + reintroduced pairs are frozen; banned removed-set names skipped
 (e.g. FWWG-NAYO). Candidates prefer the **34 OOS-positive** standalones from
@@ -202,9 +202,9 @@ integration* was tuned around the old engine's behavior.
 
 ## 5. Conflict layer deep-dive
 
-### 5.1 Friend latest vs older friend_book (material diffs)
+### 5.1 Friend latest vs older frozen_book (material diffs)
 
-| Knob | Old `friend_book.py` | Latest `friend_book_latest.py` |
+| Knob | Old `frozen_book.py` | Latest `frozen_book_latest.py` |
 |---|---|---|
 | Ridge trade | λ=1.0 / θ=0.75 | λ=1.52 / θ=0.31 |
 | Ridge confirm | (none) | λ=1.0 / θ=0.75 independent confirm |
@@ -222,11 +222,11 @@ integration* was tuned around the old engine's behavior.
 ### 5.3 New hybrid on friend_latest — clean bake-off
 
 Pinned env (all `MERGED_*` cleared unless listed). Source:
-`auto_tuning_results/_friend_ou_bakeoff.json`.
+`auto_tuning_results/_merged_ou_bakeoff.json`.
 
 | Config | OOS score | Full score | OOS Sharpe | Full Sharpe |
 |---|---|---|---|---|
-| friend_book_latest | **839.27** | **982.56** | 7.34 | 8.98 |
+| frozen_book_latest | **839.27** | **982.56** | 7.34 | 8.98 |
 | friend+OU default | 815.93 | 821.71 | 7.00 | 7.41 |
 | + CONSENSUS_MARGIN=0.15 | **842.51** | 829.65 | 7.26 | 7.51 |
 | + CONSENSUS_MARGIN=0.30 | 819.54 | 815.13 | 7.20 | 7.52 |
@@ -257,7 +257,7 @@ recovery of the +\$51k desired edge. Magnitude-weighted voting **hurt**.
 ## 6. Conflict-resolution strategies (updated ranking)
 
 1. **`CONSENSUS_MARGIN ≈ 0.15` on shared voter (best OOS so far).** Still the only
-   setting that beats friend OOS (842.51 vs 839.27). Default in `merged_friend_ou`.
+   setting that beats friend OOS (842.51 vs 839.27). Default in `merged_ou`.
 2. **OU-specific structural modes (implemented — see §10).** `sleeve` / `ou_flat` /
    `twopass` via `MERGED_OU_CONFLICT`. Sleeve cuts cross-engine flips and lifts
    Sharpe, but **does not yet beat shared on score**. Keep as research path.
@@ -266,7 +266,7 @@ recovery of the +\$51k desired edge. Magnitude-weighted voting **hurt**.
 4. **Protected-boost re-tune.** Lowering boost to 2 or 1 did **not** help alone;
    only mild help with margin. Deprioritize vs margin/sleeves.
 5. **Magnitude-weighted votes.** Failed (`MERGED_MAG_WEIGHTED=1`) — do not ship.
-6. **Greedy assembly of the 80-pair search** (started on `merged_friend_ou`
+6. **Greedy assembly of the 80-pair search** (started on `merged_ou`
    shared+0.15) — add pairs only when
    *portfolio* OOS improves under the chosen conflict rule.
 
@@ -295,7 +295,7 @@ recovery of the +\$51k desired edge. Magnitude-weighted voting **hurt**.
 4. Next sleeve research: oppose/capacity policies aimed at recovering desired→realized
    gap without the suppression spike (attribution: sleeve flips↓ but supp↑).
 5. **Greedy-add** from the completed 80-pair search only when portfolio OOS rises
-   under `merged_friend_ou` shared+margin0.15 (pinned env). Standalone OOS>0 is
+   under `merged_ou` shared+margin0.15 (pinned env). Standalone OOS>0 is
    necessary but not sufficient — run `experiments/_greedy_assemble.py` / check
    `_greedy_history.json`.
 6. Conflict defaults are already decided (shared+0.15). Do **not** re-bake conflict
@@ -305,16 +305,16 @@ recovery of the +\$51k desired edge. Magnitude-weighted voting **hurt**.
 
 | File | Role |
 |---|---|
-| `friend_book_latest.py` | Canonical friend paste (new reference) |
-| `FRIEND_BOOK_REFERENCE.md` | Diff notes vs old `friend_book.py` |
-| `merged_friend_ou.py` | Friend latest + 35 OU winners |
-| `experiments/_build_merged_friend_ou.py` | Rebuild hybrid module/catalog |
-| `auto_tuning_results/merged_friend_ou_catalog.json` | Engine-tagged catalog |
-| `auto_tuning_results/merged_friend_ou_meta.json` | Winner/extra metadata |
-| `experiments/_run_friend_ou_bakeoff.py` | Pinned-env score bake-off |
-| `experiments/_run_friend_ou_attribution.py` | Flip/suppression attribution |
-| `auto_tuning_results/_friend_ou_bakeoff.json` | Bake-off numbers |
-| `auto_tuning_results/_friend_ou_attribution.json` | Attribution numbers |
+| `frozen_book_latest.py` | Canonical friend paste (new reference) |
+| `FRIEND_BOOK_REFERENCE.md` | Diff notes vs old `frozen_book.py` |
+| `merged_ou.py` | Friend latest + 35 OU winners |
+| `experiments/_build_merged_ou.py` | Rebuild hybrid module/catalog |
+| `auto_tuning_results/merged_ou_catalog.json` | Engine-tagged catalog |
+| `auto_tuning_results/merged_ou_meta.json` | Winner/extra metadata |
+| `experiments/_run_merged_ou_bakeoff.py` | Pinned-env score bake-off |
+| `experiments/_run_merged_ou_attribution.py` | Flip/suppression attribution |
+| `auto_tuning_results/_merged_ou_bakeoff.json` | Bake-off numbers |
+| `auto_tuning_results/_merged_ou_attribution.json` | Attribution numbers |
 
 ---
 
@@ -374,8 +374,8 @@ High train Sharpe collapsing OOS and losing to placebos: HRET-RTTH (2.75→−0.
 ## 9. EORC-NGTE — KEEP (train-rich, still profitable OOS)
 
 **User direction (2026-07-30):** do not discard; characterize the train/OOS pattern.
-EORC-NGTE is a **protected z-band** row in `merged_friend_ou` (not one of the 35
-OU-switched winners — see `merged_friend_ou_meta.json` → `zband_kept`). It remains
+EORC-NGTE is a **protected z-band** row in `merged_ou` (not one of the 35
+OU-switched winners — see `merged_ou_meta.json` → `zband_kept`). It remains
 in the hybrid book.
 
 ### Numbers
@@ -404,7 +404,7 @@ flip→flat cuts to ~52–73. Suppressions appear only under margin/flip ablatio
 
 ## 10. OU-specific conflict resolution (structural modes)
 
-Implemented in `merged_friend_ou.py` behind `MERGED_OU_CONFLICT`:
+Implemented in `merged_ou.py` behind `MERGED_OU_CONFLICT`:
 
 | Mode | Behavior |
 |---|---|
@@ -423,7 +423,7 @@ Bake-off / attribution scripts: `experiments/_run_ou_conflict_bakeoff.py`,
 
 | Config | OOS score | Full score | OOS Sharpe | Full Sharpe |
 |---|---|---|---|---|
-| friend_book_latest | **839.27** | **982.56** | 7.34 | 8.98 |
+| frozen_book_latest | **839.27** | **982.56** | 7.34 | 8.98 |
 | shared (margin 0.15 default) | **842.51** | 829.65 | 7.26 | 7.51 |
 | ou_flat | 832.07 | 831.69 | 7.22 | 7.54 |
 | twopass | 776.25 | 891.40 | 6.87 | 8.12 |
@@ -456,19 +456,19 @@ Bake-off / attribution scripts: `experiments/_run_ou_conflict_bakeoff.py`,
 - **Ship default:** keep `MERGED_OU_CONFLICT=shared` (margin 0.15). Keep sleeve code
   as the next research lever (capacity / oppose policy / demand split), not as the
   production default.
-- **Do not** re-run `experiments/_build_merged_friend_ou.py` without restoring the conflict layer
-  from git — builder regenerates from `friend_book_latest` and will wipe sleeve logic.
+- **Do not** re-run `experiments/_build_merged_ou.py` without restoring the conflict layer
+  from git — builder regenerates from `frozen_book_latest` and will wipe sleeve logic.
 
 ### Files this pass
 
 | File | Role |
 |---|---|
-| `merged_friend_ou.py` | `MERGED_OU_CONFLICT` = shared\|sleeve\|ou_flat\|twopass |
+| `merged_ou.py` | `MERGED_OU_CONFLICT` = shared\|sleeve\|ou_flat\|twopass |
 | `experiments/_run_ou_conflict_bakeoff.py` | Pinned-env score bake-off |
 | `experiments/_run_ou_conflict_attribution.py` | Flip/suppression attribution |
 | `auto_tuning_results/_ou_conflict_bakeoff.json` | Score table |
 | `auto_tuning_results/_ou_conflict_attribution.json` | Flip table |
-| `experiments/_build_merged_friend_ou.py` | Warns on rebuild; env stubs for OU conflict knobs |
+| `experiments/_build_merged_ou.py` | Warns on rebuild; env stubs for OU conflict knobs |
 
 ---
 
@@ -479,11 +479,11 @@ train / validation / OOS, with OOS described as **750–1000**.
 
 ### Windows that reproduce those numbers
 
-Code comments in `friend_book_latest.py` still say config was chosen on
+Code comments in `frozen_book_latest.py` still say config was chosen on
 **31–500 train / 501–750 validation / 751–1000 holdout**. The three *reported*
 scores do **not** match that train start:
 
-| Window | `friend_book_latest` score | vs friend report |
+| Window | `frozen_book_latest` score | vs friend report |
 |---|---|---|
 | **31–750** (full pre-OOS / “train”) | **926.94** | −1.16 vs 928.10 |
 | **501–750** (validation) | **1042.37** | −2.99 vs 1045.36 |
@@ -491,19 +491,19 @@ scores do **not** match that train start:
 
 Rejected alternatives: documented **31–500** scores only **865.62**; **751–1000**
 scores **982.14** (too high vs 975.10). Residual ~1–3 pts is likely paste/harness
-drift, not a wrong window. Module: `friend_book_latest` (not `friend_book`).
+drift, not a wrong window. Module: `frozen_book_latest` (not `frozen_book`).
 
-### Same windows on ship candidate (`merged_friend_ou`, MERGED_* cleared)
+### Same windows on ship candidate (`merged_ou`, MERGED_* cleared)
 
 Defaults = `MERGED_OU_CONFLICT=shared`, `CONSENSUS_MARGIN=0.15`.
 
 | Book | 31–750 | 501–750 | 750–1000 |
 |---|---|---|---|
 | Friend report | 928.10 | 1045.36 | 975.10 |
-| `friend_book_latest` (repro) | 926.94 | 1042.37 | 974.45 |
-| `merged_friend_ou` shared m0.15 | **728.02** | **772.43** | **906.86** |
-| `merged_friend_ou` ou_flat | 731.87 | 785.02 | 902.35 |
-| `merged_friend_ou` sleeve | 675.06 | 776.73 | 840.09 |
+| `frozen_book_latest` (repro) | 926.94 | 1042.37 | 974.45 |
+| `merged_ou` shared m0.15 | **728.02** | **772.43** | **906.86** |
+| `merged_ou` ou_flat | 731.87 | 785.02 | 902.35 |
+| `merged_ou` sleeve | 675.06 | 776.73 | 840.09 |
 
 ### Verdict
 
@@ -516,7 +516,7 @@ definition; it is **not** ahead under friend’s reported train/val/OOS triple.
 **Greedy restart (same day):** wrong-window greedy (judge 801–1000, base 842.51)
 was killed. `experiments/_greedy_assemble.py` now judges accept/reject on **750–1000** only
 (base ≈ 906.86), with train/val diagnostics logged for accepted swaps. Swap-mode
-on `merged_friend_ou` shared m0.15, preferring the 34 OOS-positive search pairs.
+on `merged_ou` shared m0.15, preferring the 34 OOS-positive search pairs.
 
 ---
 
@@ -528,7 +528,7 @@ easier conflict management.
 
 ### Current vs conventional exit (code)
 
-In `merged_friend_ou.PairAgent.catch_up` for `engine=="ou"`:
+In `merged_ou.PairAgent.catch_up` for `engine=="ou"`:
 
 | Mode | Entry | While long (`side=+1`) | While short (`side=-1`) |
 |---|---|---|---|
@@ -545,7 +545,7 @@ Source: `auto_tuning_results/_ou_exit_bakeoff.json`.
 
 | Config | 31–750 | 501–750 | **750–1000** | 801–1000 |
 |---|---|---|---|---|
-| `friend_book_latest` | **926.94** | **1042.37** | **974.45** | 839.27 |
+| `frozen_book_latest` | **926.94** | **1042.37** | **974.45** | 839.27 |
 | optimal + m0.15 (ship) | 728.02 | 772.43 | 906.86 | 842.51 |
 | **mean + m0.15** | 751.01 | 809.47 | **941.14** | **863.16** |
 | mean + m0.15 + ou_flat | 758.00 | 827.84 | 936.21 | 854.95 |
@@ -604,7 +604,7 @@ OOS is verify-only. Prefer friend baseline until an in-sample winner exists.
 
 | File | Role |
 |---|---|
-| `merged_friend_ou.py` | `MERGED_OU_EXIT` optimal\|mean switch in OU `catch_up` |
+| `merged_ou.py` | `MERGED_OU_EXIT` optimal\|mean switch in OU `catch_up` |
 | `experiments/_run_ou_exit_bakeoff.py` | Scores + OOS attribution optimal vs mean |
 | `experiments/_run_mean_exit_close_gap.py` | Margin sweep + LOO/greedy OU→zband revert |
 | `auto_tuning_results/_ou_exit_bakeoff.json` | Score table |
@@ -624,7 +624,7 @@ OOS is verify-only. Prefer friend baseline until an in-sample winner exists.
 | Config | 31–750 (primary) | 501–750 (secondary) | 750–1000 (verify) | Status |
 |---|---|---|---|---|
 | Friend report | 928.10 | 1045.36 | 975.10 | target |
-| `friend_book_latest` | **926.94** | **1042.37** | **974.45** | **baseline / current best honest** |
+| `frozen_book_latest` | **926.94** | **1042.37** | **974.45** | **baseline / current best honest** |
 | mean m0.15 full OU | 751.01 | 809.47 | 941.14 | fails train |
 | optimal m0.15 full OU | 728.02 | 772.43 | 906.86 | fails train harder |
 | **REJECTED** mean m0.20 + 14 OU→zband | 830.88 | 929.57 | **1057.15** | OOS-overfit |
@@ -673,7 +673,7 @@ train. Conflict work still matters for the **train-positive sleeve**.
 ## 15. Conflict prototypes beyond bang-bang (sklearn GBDT)
 
 `xgboost` not installed; used **sklearn `HistGradientBoostingClassifier`**
-(no new packages installed). Modes added to `merged_friend_ou.py`:
+(no new packages installed). Modes added to `merged_ou.py`:
 `flat_conflict`, `stronger_vote`, `ml` (+ `MERGED_ML_MODEL`).
 
 Model fit on conflict rows days **31–500** only; HP picked on val **501–750**
@@ -697,7 +697,7 @@ part of the gap vs full OU (751) but still short of friend.
 
 ### Recommended next steps
 
-1. Keep **`friend_book_latest`** as ship default until train+val both clear.
+1. Keep **`frozen_book_latest`** as ship default until train+val both clear.
 2. Re-screen OU pairs on **train standalone** (not OOS desired); build tiny sleeve.
 3. Improve conflict ML labels (realized conflict-harm, not raw next-return sign);
    fit 31–500, require val≥friend before looking at OOS.
@@ -710,7 +710,7 @@ part of the gap vs full OU (751) but still short of friend.
 | `experiments/_run_standalone_exit_compare.py` | Standalone zband/opt/mean desired PnL |
 | `experiments/_run_ml_conflict_prototype.py` | Fit/eval conflict ML + baselines |
 | `experiments/_run_train_ou_winners_bakeoff.py` | Train-winner OU sleeve book scores |
-| `merged_friend_ou.py` | `flat_conflict` / `stronger_vote` / `ml` modes |
+| `merged_ou.py` | `flat_conflict` / `stronger_vote` / `ml` modes |
 | `auto_tuning_results/_standalone_exit_compare.json` | Engine table |
 | `auto_tuning_results/_ml_conflict_prototype.json` | Conflict bake-off |
 | `auto_tuning_results/_train_ou_winners_bakeoff.json` | Honest OU sleeve scores |
@@ -723,10 +723,10 @@ protected status, or a decision tree pick the profitable side better than
 current equal-boost bang-bang?
 
 ### When conflicts happen
-On `friend_book_latest`, true **pair-pair sign conflicts** (both + and - legs
+On `frozen_book_latest`, true **pair-pair sign conflicts** (both + and - legs
 active on same asset): **4311** fit days 31-500, **2380** val 501-750.
 
-Current mode (`we love sussy q`) weights votes as protected=4 else=1 � it does
+Current mode (`equal_votes`) weights votes as protected=4 else=1 � it does
 **not** use kappa. `priority` mode (kappa*|z|) exists but was not the default.
 
 ### Predicting next-day asset return (weak label)

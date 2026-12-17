@@ -11,6 +11,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 import json
 import os
@@ -36,7 +37,7 @@ def results_complete():
         return False
 
 CMD = [
-    sys.executable, "windowed_tuner.py",
+    sys.executable, "tuning/windowed_tuner.py",
     "--pairs_file", PAIRS_FILE,
     "--db_file", DB_FILE,
     "--out_file", OUT_FILE,

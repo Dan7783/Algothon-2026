@@ -8,6 +8,11 @@ Uses the Algothon score: mu * sr^2/(sr^2+1) with 1bp commission and $10k legs.
 
 from __future__ import annotations
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+import repo_paths  # noqa: E402,F401
+
 from dataclasses import dataclass, replace
 from itertools import product
 from pathlib import Path

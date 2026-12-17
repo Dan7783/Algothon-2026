@@ -1,4 +1,4 @@
-"""Development-only portability test for merged_friend_ou additions.
+"""Development-only portability test for merged_ou additions.
 
 The script loads only days 1-750.  It keeps the current four_sigmas pair
 catalogue and portfolio layer, then tests:
@@ -25,9 +25,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+import repo_paths  # noqa: E402,F401
 
 import four_sigmas as current
-import merged_friend_ou as merged
+import merged_ou as merged
 from research import algo12_equal_sleeve_research as evaluator
 
 
@@ -300,7 +301,7 @@ def main() -> None:
         | pivot["all_four_halves_positive"]
     ]
     report = [
-        "# Portable additions from merged_friend_ou",
+        "# Portable additions from merged_ou",
         "",
         "Only days 1-750 are loaded. No exposed result is available here.",
         "",

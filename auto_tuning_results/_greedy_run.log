@@ -1,5 +1,5 @@
 [supervisor] attempt 1/2 starting
-base: merged_friend_ou catalog (88 rows) margin=0.15 conflict=shared [SWAP mode] judge OOS 750-1000
+base: merged_ou catalog (88 rows) margin=0.15 conflict=shared [SWAP mode] judge OOS 750-1000
 [base] OOS 750-1000 score 906.86 (expect ~906.86) (12s)
 candidates: 34 OOS-positive (skip exist=0 banned=1 nonpos=45); removable slots=78; catalog_cap=88
 [phase0] LOO done; worst 10 slots: [('AMRP-DUCT', -26.05), ('GARI-FWWG', -17.07), ('AGVF-RCRI', -15.72), ('ANSO-BENI', -15.22), ('HRET-MTNS', -12.53), ('MTNS-BLBT', -12.03), ('DUCT-HRND', -9.84), ('SRTX-MHRM', -9.04), ('OTCS-EELT', -8.82), ('MSDP-ULXY', -8.79)] (429s)

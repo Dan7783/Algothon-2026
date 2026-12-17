@@ -14,6 +14,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import importlib
@@ -210,20 +211,20 @@ def run_attribution(module_name: str, prices, start: int, end: int, oos_start: i
 
 def main() -> None:
     cases = [
-        ("friend_baseline", "friend_book_latest", {}),
+        ("friend_baseline", "frozen_book_latest", {}),
         (
             "optimal_m015",
-            "merged_friend_ou",
+            "merged_ou",
             {"MERGED_CONSENSUS_MARGIN": "0.15", "MERGED_OU_EXIT": "optimal"},
         ),
         (
             "mean_m015",
-            "merged_friend_ou",
+            "merged_ou",
             {"MERGED_CONSENSUS_MARGIN": "0.15", "MERGED_OU_EXIT": "mean"},
         ),
         (
             "mean_m015_ouflat",
-            "merged_friend_ou",
+            "merged_ou",
             {
                 "MERGED_CONSENSUS_MARGIN": "0.15",
                 "MERGED_OU_EXIT": "mean",
@@ -232,7 +233,7 @@ def main() -> None:
         ),
         (
             "mean_m015_sleeve",
-            "merged_friend_ou",
+            "merged_ou",
             {
                 "MERGED_CONSENSUS_MARGIN": "0.15",
                 "MERGED_OU_EXIT": "mean",
@@ -288,7 +289,7 @@ def main() -> None:
         ("friend", {}),
     ):
         pin_env(extra)
-        module = "friend_book_latest" if label == "friend" else "merged_friend_ou"
+        module = "frozen_book_latest" if label == "friend" else "merged_ou"
         print(f"  ATTR {label} ...", flush=True)
         # Warm from day 31, attribute/judge from 750.
         attr[label] = run_attribution(module, prices, start=31, end=1000, oos_start=750)

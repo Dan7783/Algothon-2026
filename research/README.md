@@ -1,7 +1,7 @@
 # research/
 
 Research scripts behind almost every report in [`docs/`](../docs/). Run them from the repo root,
-`python research/<script>.py` (most carry a small path bootstrap so root modules import). Outputs land in
+`python research/<script>.py` (they find the strategy modules through [`repo_paths.py`](../repo_paths.py)). Outputs land in
 `analysis_outputs/` or `cusum_output/`, which are created on demand. The reports those runs produced were
 moved to `docs/`.
 
@@ -95,7 +95,7 @@ and a bot token in your environment; see `.env.discord.example`).
 | [`filter_protectedbarbell_oos_losers.py`](filter_protectedbarbell_oos_losers.py) | Identify current pair agents with negative standalone days-751-1000 P&L. |
 | [`fix_r_scaling.py`](fix_r_scaling.py) | Fix stage 1's error: the filter hardcodes observation variance R = 1. |
 | [`flip_at_extremes.py`](flip_at_extremes.py) | Flip-at-extremes vs flip-at-mean, on the 16 stable pairs. |
-| [`four_sigmas_merged_ou_additions.py`](four_sigmas_merged_ou_additions.py) | Development-only portability test for merged_friend_ou additions. |
+| [`four_sigmas_merged_ou_additions.py`](four_sigmas_merged_ou_additions.py) | Development-only portability test for merged_ou additions. |
 | [`gate_toggle_test.py`](gate_toggle_test.py) | Does the ADF gate cost the train window trades that were worth taking? |
 | [`generator_forensics.py`](generator_forensics.py) | Forensics on prices.txt: what generated this data, and is it recoverable? |
 | [`investigate_removed_pairs.py`](investigate_removed_pairs.py) | Re-audit every pair excluded by the current ``four_sigmas`` catalog. |
@@ -107,7 +107,6 @@ and a bot token in your environment; see `.env.discord.example`).
 | [`pair_discovery_research.py`](pair_discovery_research.py) | Configurable, causal pair-discovery ablation around ``teamName``. |
 | [`pair_hedge_execution_audit.py`](pair_hedge_execution_audit.py) | Audit whether Four Sigmas executes its pair signals as hedged spreads. |
 | [`protected_hit_rate.py`](protected_hit_rate.py) | Hit rate of the 7 protected pairs, and whether their 96.6% veto is earned. |
-| [`random_strat1_algo_attribution.py`](random_strat1_algo_attribution.py) | Attribute the directly traded ALGO leg inside ``random_strat1``. |
 | [`regime_gated_pairs.py`](regime_gated_pairs.py) | Can the regime-drift finding refine the PAIRS signal for OOS? |
 | [`ridge_conflict_policy_research.py`](ridge_conflict_policy_research.py) | Select a simple conflict policy for the new standalone ridge parameters. |
 | [`ridge_parameter_conflict_attribution.py`](ridge_parameter_conflict_attribution.py) | Attribute ridge parameter performance and pair-conflict delivery. |
@@ -133,7 +132,7 @@ and a bot token in your environment; see `.env.discord.example`).
 | [`trade_timing_analysis.py`](trade_timing_analysis.py) | Entry/exit timing analysis for the fifty-pairs stable band books. |
 | [`tune_all_pairs.py`](tune_all_pairs.py) | Rigorous tune of EVERY seeded pair, then portfolio-confirm the winners. |
 | [`tune_bangbang_conflicts.py`](tune_bangbang_conflicts.py) | Train/validation/test tuning of bang-bang pair/ridge conflicts. |
-| [`tune_friend_book_ridge.py`](tune_friend_book_ridge.py) | Ratio-normalized purged K-window Optuna study of friend_book ridge knobs. |
+| [`tune_frozen_book_ridge.py`](tune_frozen_book_ridge.py) | Ratio-normalized purged K-window Optuna study of frozen_book ridge knobs. |
 | [`tune_hybrid_discovery.py`](tune_hybrid_discovery.py) | Discovery-sleeve knob sweep for robust_hybrid (two-window Pareto rule). |
 | [`tune_nayo_srtx.py`](tune_nayo_srtx.py) | Rigorous NAYO/SRTX tune, with beta-modelling as the explicit question. |
 | [`tune_pair_rigorous.py`](tune_pair_rigorous.py) | Rigorous NAYO/SRTX tune, with beta-modelling as the explicit question. |

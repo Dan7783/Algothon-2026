@@ -1,24 +1,169 @@
-# docs/
+# Research reports
 
-All 102 research reports from the project, plus a post-mortem written after the competition, grouped by theme. The
-annotated catalogue, with a one-line summary of every report, is in the [main README](../README.md#research-library-every-report).
+100 reports from the competition and one post-mortem written afterwards, grouped by theme.
 
-| Folder | Theme |
+- [What we learned](findings.md): the fourteen main findings, with links to the evidence
+- [How the strategies and tuners work](architecture.md)
+- [Papers and references](references.md)
+
+Windows used throughout: days **1–250** warm-up, **251–500** training, **501–750** validation that we reused until it
+stopped being a holdout, **751–1000** released mid-competition, **1001–1500** unseen. Each report opens with its
+original path in our working repository.
+
+## Literature briefs (papers)
+
+| Report | Summary |
 |---|---|
-| [`literature/`](literature/) | Briefs on the papers we built on, and assessments of external research briefs |
-| [`01-data-and-market-structure/`](01-data-and-market-structure/) | What the synthetic generator is, regime drift, seasonality, market beta |
-| [`02-pair-discovery/`](02-pair-discovery/) | Cointegration screens, Johansen networks, pair audits and per-pair investigations |
-| [`03-kalman-cusum-filter/`](03-kalman-cusum-filter/) | The adaptive-beta pair filter: tuning, simplification, change-detection calibration |
-| [`04-books-and-sleeves/`](04-books-and-sleeves/) | Portfolio books, sleeve attribution, execution and factor audits |
-| [`05-validation-and-overfitting/`](05-validation-and-overfitting/) | Validation protocol, null testing, decay and overfitting studies |
-| [`06-ou-engine-and-tuning/`](06-ou-engine-and-tuning/) | OU optimal-stopping engine, universe screen, verification, hybrids |
-| [`07-signal-overlap-and-conflicts/`](07-signal-overlap-and-conflicts/) | How pair and ridge signals are combined: voting, deadlocks, EV and ML arbitrators |
-| [`08-ridge-var-sleeve/`](08-ridge-var-sleeve/) | The cross-sectional ridge VAR lead-lag sleeve |
-| [`09-algo-instrument/`](09-algo-instrument/) | Instrument 0 (ALGO): market proxy, residual basket, forecasts |
-| [`figures/`](figures/) | Figures embedded in the reports and the main README |
+| [Multi-signal overfitting (Novy-Marx 2015)](literature/novy-marx-multisignal-brief.md) | Full restatement of *Backtesting Strategies Based on Multiple Signals*: signing signals in-sample is overfitting even with no selection. Best k-of-n ≈ best 1 of nᵏ. Critical-value formulas (with a typo fix to the paper's eq. 37) and the k ≈ n/2 result. Implemented in `overfit/critical_values.py`. |
+| [Model-free signal aggregation](literature/model-free-aggregation-brief.md) | Critical read of seven aggregators (equal, weighted, softmax, mean-variance, binary/continuous Kelly, running count). The headline is a best-of-224 selection, softmax β is unit-dependent (pure argmax on dollar PnL), and two formula/code mismatches. Adapted to Algothon: leverage-sweep and conviction experiments (finding 5). |
+| [Signal-overlap brief assessment](literature/signal-overlap-brief-assessment.md) | Tests an external "signal overlap" brief against the book: 67 effective bets, not 12. The real issue is vote dictatorship, and equal votes fix it. Reading-list triage (Grinold–Kahn, Meucci, RMT, Condorcet juries, Avellaneda–Lee, DSR). |
 
-Every report opens with a provenance line naming its original location in the working repository (the post-mortem was
-written here). Script paths inside the reports were updated to this repo's layout.
+## 01 · Data and market structure
+
+| Report | Summary |
+|---|---|
+| [Generator forensics](01-data-and-market-structure/generator-forensics.md) | Quantisation, near-Gaussian returns, weak ARCH/autocorrelation, 3 factors above the MP edge, beta drift, and which pairs look imposed. |
+| [RNG seed-recovery attempt](01-data-and-market-structure/rng-seed-recovery-attempt.md) | 23.6M hypotheses over PCG64/MT19937 seeds. Nothing beats its own noise ceiling, and it cannot work in principle. |
+| [Seasonality & reversal](01-data-and-market-structure/seasonality-and-reversal.md) | No 250-day season. Regime drift and the winner's curse explain the leaderboard fall. Flip-at-extremes rejected. A rolling OU reversion gate helps test. |
+| [Pair correlation by year](01-data-and-market-structure/pair-correlation-by-year.md) | Return correlation for all 88 book pairs across four 250-day years, ranked by degradation. |
+| [Market-beta exposure](01-data-and-market-structure/market-beta-exposure.md) | The book is market-neutral at the PnL level (t < 1, R² < 0.4%). Hedging is worth +0.03 score. |
+
+## 02 · Pair discovery and cointegration
+
+| Report | Summary |
+|---|---|
+| [All-pair spread scores](02-pair-discovery/all-pair-spread-scores.md) | Causal all-pair spread-score research across the 1,225-pair universe. |
+| [Short-regime analysis](02-pair-discovery/short-regime-analysis.md) | Short-window cointegration and row-hub analysis: are transient pairs tradeable? |
+| [Kalman-stationary pairs](02-pair-discovery/kalman-stationary-pairs.md) | Sticky-Kalman residual ADF and half-life screen: 50 pass (16 stable, 34 adaptive). |
+| [Johansen on the Kalman network](02-pair-discovery/johansen-kalman-network.md) | Bivariate (20/50) and basket (15/17) Johansen ranks, including the SMAH–EORC–NGTE–ILVX hub. |
+| [Johansen, all pairs](02-pair-discovery/johansen-all-pairs.md) · [I(1)-screened](02-pair-discovery/johansen-all-pairs-i1.md) · [strict I(1)](02-pair-discovery/johansen-all-pairs-i1-strict.md) | 233/1,225 rank ≥ 1 naively, inflated by near-stationary names. 100/946 after an I(1) screen and 67/780 after a strict ADF + KPSS screen. |
+| [Pair-structure audit](02-pair-discovery/pair-structure-audit.md) | Train-only audit of the 310-pair testbed: fixed-β, adaptive-β and segmented cointegration paths. 8 retained. |
+| [Correlation + CUSUM screen](02-pair-discovery/correlation-cusum-screen.md) | Walk-forward correlation and break-count screen (no ADF gate): 71 of 310 kept, including all 8 strict pairs. |
+| [Pair clusters](02-pair-discovery/pair-clusters.md) · [basket backtest](02-pair-discovery/pair-cluster-basket-backtest.md) | 23 triangles in the pair graph, only 2 robust triples. Replacing pairs with cluster baskets loses 109 points. |
+| [Restored pairs: walk-forward](02-pair-discovery/restored-pairs-walkforward.md) · [annual](02-pair-discovery/restored-pairs-annual-walkforward.md) | Seven restored pairs under singular and annual expanding walk-forward, with a correlation-gate diagnostic. |
+| [Removed-pair investigation](02-pair-discovery/removed-pair-investigation.md) | Were pairs removed on exposed data really bad? Mostly mixed or unstable. |
+| [Pair prune (leave-one-out)](02-pair-discovery/pair-prune-leave-one-out.md) | Marginal contribution of every pair: keep / dead / harmful / train-only / test-only. Marginals are not additive. |
+| [MDGI/HTRK investigation](02-pair-discovery/mdgi-htrk-investigation.md) | 0 of 87,480 configs improve it. It is not a designed pair, and only 7 of 1,225 pairs are. |
+| [NAYO/SRTX investigation](02-pair-discovery/nayo-srtx-investigation.md) | The candidate fix was really removing the ADF gate. A through-origin β converges to the log-price ratio. |
+| [AENO/NWIG retune proof](02-pair-discovery/aeno-nwig-retune-proof.md) | 120,960-candidate grid with Pareto, four-block and neighbourhood-smoothed robustness checks. |
+| Pair-seed explorer: [RTTH/NAYO](02-pair-discovery/pair-seed-explorer/rtth-nayo.md) · [CCNS/SRTX](02-pair-discovery/pair-seed-explorer/ccns-srtx.md) · [CTGI/EELT](02-pair-discovery/pair-seed-explorer/ctgi-eelt.md) · [HETT/ULXY](02-pair-discovery/pair-seed-explorer/hett-ulxy.md) · [HRET/CTGI](02-pair-discovery/pair-seed-explorer/hret-ctgi.md) · [HUXZ/ACAC](02-pair-discovery/pair-seed-explorer/huxz-acac.md) | Per-pair robust seed decisions: interpretable thresholds on train plateaus, tail metrics, portfolio replay. |
+
+## 03 · Kalman / CUSUM filter
+
+| Report | Summary |
+|---|---|
+| [Staged tuning](03-kalman-cusum-filter/staged-tuning.md) | Identify noise, then q, then CUSUM, against statistical criteria. R = 1 turns out to be a regulariser (finding 7). |
+| [Filter simplification](03-kalman-cusum-filter/filter-simplification.md) | Can covariance inflation replace the adapt burst? No (different targets), but `cov_inflate` itself is inert. |
+| [Slim book](03-kalman-cusum-filter/slim-book.md) | 18 of 29 config fields were constants. Dead variance-CUSUM branch. Pruning and slimming applied. |
+| [Dead pair rows](03-kalman-cusum-filter/dead-pair-rows.md) | Disabled rows were still steering conflicts through hub penalties. Penalties frozen explicitly. |
+| [PairSegFilter tuning](03-kalman-cusum-filter/pairseg-kalman-tuning.md) | Prequential multi-horizon hedge-error loss. The one-SE rule prefers sticky β and few cuts. |
+| [Multi-pair dashboard](03-kalman-cusum-filter/multi-pair-dashboard.md) | Snap and adapt statistics and β paths across 12 pairs. |
+| [PairSegFilter walk-forward](03-kalman-cusum-filter/pairseg-walkforward.md) | 5-offset walk-forward of the filter-driven pair strategy. 11 of 13 pairs are positive on average. |
+| [CUSUM ARL calibration](03-kalman-cusum-filter/cusum-arl-calibration.md) · [injection test](03-kalman-cusum-filter/cusum-injection-test.md) · [SMAH/NGTE validation](03-kalman-cusum-filter/smah-ngte-kalman-validation.md) | The first change-detection stack: in-control run length vs h, detection delay on injected breaks, innovation whiteness. |
+| [OU signal-scale fix](03-kalman-cusum-filter/ou-signal-scale-fix.md) | The units bug that silently disabled 13 of 21 pairs (finding 8). |
+| [ADF gate necessity](03-kalman-cusum-filter/adf-gate-necessity.md) | Per-pair tuning can replace the ADF gate's trade selection but not its capacity rationing. |
+
+## 04 · Books and sleeves
+
+| Report | Summary |
+|---|---|
+| [Fifty pairs](04-books-and-sleeves/fifty-pairs.md) | 16 stable (gateless) + 34 adaptive (CUSUM) books. Stable labels validated, and an allocation bug that unhedged legs was fixed. |
+| [Entry timing](04-books-and-sleeves/entry-timing-analysis.md) | Low-z entries are the engine (92% win). Late entry and graded sizing both lose. |
+| [Pair books](04-books-and-sleeves/pair-books.md) | Uniform, zero-fitted adaptive-β books vs per-pair tuned (train/test ratio 1.4 vs 2.9). |
+| [Robust hybrid](04-books-and-sleeves/robust-hybrid.md) · [adaptive v2](04-books-and-sleeves/robust-hybrid-adaptive-v2.md) | Ordered-sleeve hybrid (atlas → lead-lag → ridge → discovery) and conservative pair-local controls. |
+| [Execution audit](04-books-and-sleeves/execution-audit.md) | Exact counterfactuals: zero commission is worth +30 and 5 bp costs about −120. The share-rounding upper bound is negligible. |
+| [Factor exposure](04-books-and-sleeves/factor-exposure.md) | Sharpe ~9, max drawdown ~\$5–7k, hit rate ~72–75%. Raising pair/ridge/ALGO exposure does not dominate. |
+| [Weak block 851–950](04-books-and-sleeves/weak-block-851-950-attribution.md) | Descriptive attribution of the weakest block: the ridge sleeve went negative while pairs held. |
+
+## 05 · Validation and overfitting
+
+| Report | Summary |
+|---|---|
+| [False-discovery post-mortem](05-validation-and-overfitting/false-discovery-postmortem.md) | Written after the competition. 12 of 88 pairs pass Benjamini–Hochberg and held up on unseen days. Why our own correction found nothing, and what the corrected pairs add to the submission. |
+| [Validation protocol](05-validation-and-overfitting/validation-protocol.md) | The pre-registered rules adopted after 878 → 599 (finding 3). |
+| [Overfit reduction](05-validation-and-overfitting/overfit-reduction.md) | Where the ~235 fitted numbers live and which earn. A shared config keeps the floor with 4× fewer parameters. |
+| [Per-pair tuning verdict](05-validation-and-overfitting/per-pair-tuning-verdict.md) | Strict prospective test: +14.0 train, −15.5 held-out. Not applied. |
+| [Simple vs complex](05-validation-and-overfitting/simple-vs-complex.md) | An honest accounting of score-mining, plus a 161-line structural rebuild as the control. |
+| [Synthetic null testing](05-validation-and-overfitting/synthetic-null-testing.md) | 1,594 synthetic paths: null p ≈ 0.002, horizon decomposition, positive control, phase surrogates, and the pinned-endpoint artefact. |
+| [Top-30 OOS decay](05-validation-and-overfitting/top30-oos-decay.md) | Testbed v2 lost 51% OOS. Conflict blocking and RTTH concentration diagnosed pair by pair. |
+| [Pareto pair tuning](05-validation-and-overfitting/pareto-pair-tuning.md) | Per-pair train/test Pareto tuning (test used explicitly, so not a holdout) and a portfolio audit. |
+| [Train/test balance](05-validation-and-overfitting/train-test-balance.md) | Pairs are train-heavy and ridge makes the book test-heavy. Forcing more train trading hurts test. |
+
+## 06 · OU engine and tuning
+
+| Report | Summary |
+|---|---|
+| [OU engine diagnosis](06-ou-engine-and-tuning/ou-engine-diagnosis.md) | The main writeup of the OU migration: per-pair results, conflict modes, exit modes, the retracted 1057, standalone engine comparison, ML conflicts, κ/σ priority studies (finding 10). |
+| [Baseline book reference](06-ou-engine-and-tuning/baseline-book-reference.md) | Diff notes between the two frozen pairs-book snapshots. |
+| [Pair screen: train](06-ou-engine-and-tuning/pair-screen-train.md) · [OOS re-run](06-ou-engine-and-tuning/pair-screen-oos.md) | Universe-wide regime-aware screen output, with per-window evidence heat maps. |
+| [Pair verification](06-ou-engine-and-tuning/pair-verification.md) | Null model, FDR, OOS consistency, placebo cohort and DSR. Keep/review/reject verdicts. |
+| [OU winners table](06-ou-engine-and-tuning/ou-winners-table.md) | The 31 pairs where the tuned OU engine beat z-bands on desired OOS PnL (and the 45 where it lost). |
+| [OU additions to four_sigmas](06-ou-engine-and-tuning/ou-additions-to-four-sigmas.md) · [margin grid](06-ou-engine-and-tuning/ou-additions-margin-grid.md) | Which hybrid ideas port back to the pairs book: only a 0.15–0.25 consensus margin passes all four halves. |
+
+## 07 · Signal overlap and conflict resolution
+
+| Report | Summary |
+|---|---|
+| [Overlap verdict](07-signal-overlap-and-conflicts/overlap-verdict.md) | Pair/ridge combination layer: nothing ships. Double coverage is what lets the book hold 43.5 instruments at full size. |
+| [Conflict ML: GBM deep dive](07-signal-overlap-and-conflicts/conflict-ml-gbm-deepdive.md) | Why the gradient-boosted arbitrator cannot be regularised into working: ceiling, requirement, learnability, and the forecast-combination puzzle. |
+| [Vote deadlocks: final](07-signal-overlap-and-conflicts/vote-deadlock-final-report.md) · [mechanism](07-signal-overlap-and-conflicts/vote-deadlock-mechanism.md) · [controls](07-signal-overlap-and-conflicts/vote-deadlock-controls.md) | 55 abstention, hysteresis and continuous-aim resolvers tested. Equal-vote abstention stays. |
+| [Deadlock accounting](07-signal-overlap-and-conflicts/deadlock-accounting.md) · [opportunity](07-signal-overlap-and-conflicts/deadlock-opportunity.md) · [ridge barbell](07-signal-overlap-and-conflicts/deadlock-ridge-barbell.md) | About 3 exact pair-vote ties per day. Ridge fills are worth +38 to +57 score, while sub-threshold ridge direction is not significant against randomisation. |
+| [Whole-vector EV](07-signal-overlap-and-conflicts/whole-vector-ev.md) | +109 on validation but −40 held-out. About 290 learned scalars, and predicted-vs-realised correlation was only 0.02–0.08. |
+| [Moneyness combiner](07-signal-overlap-and-conflicts/moneyness-combiner.md) · [daily](07-signal-overlap-and-conflicts/daily-moneyness-combiner.md) · [per-asset](07-signal-overlap-and-conflicts/asset-moneyness.md) | Parameter-light dollar-opportunity combiners. A horizon mismatch makes them pair-dominant, and they are unstable across blocks. |
+| [Adaptive EV pair filter](07-signal-overlap-and-conflicts/adaptive-ev-pair-filter.md) | EWMA + CUSUM "which combiner is better" gates lag the regime: −61.7 OOS. |
+| [Overlap black-box ML](07-signal-overlap-and-conflicts/overlap-blackbox-ml.md) | Identity-free conflict router: validation AUC < 0.5, not accepted. |
+| [Winning-pair hedge: development](07-signal-overlap-and-conflicts/winning-pair-hedge-development.md) · [held-out](07-signal-overlap-and-conflicts/winning-pair-hedge-heldout.md) | Enforcing complete hedged pairs costs −190 held-out. Half-hedged double coverage is worth more than hedge purity. |
+| [Pair hedge execution](07-signal-overlap-and-conflicts/pair-hedge-execution.md) | About 38–41% of live pair events have a flipped leg, yet every "properly hedged" allocator scores lower. |
+
+## 08 · The ridge VAR sleeve
+
+| Report | Summary |
+|---|---|
+| [Ridge capacity & small barbell](08-ridge-var-sleeve/ridge-capacity-small-barbell.md) | Why ridge vanished inside the 310-pair book, and the protected-pair → ridge → ordinary-pair hierarchy. |
+| [Ridge time trend](08-ridge-var-sleeve/ridge-time-trend.md) | 50-day block attribution of the expanding ridge vs rolling and frozen counterfactuals. |
+| [Ridge parameter conflicts](08-ridge-var-sleeve/ridge-parameter-conflicts.md) | λ/θ variants standalone vs combined, and how much standalone PnL survives into the book. |
+| [Ridge conflict policy](08-ridge-var-sleeve/ridge-conflict-policy.md) | Dual-sign confirmation selected before exposure. Positive in all four development halves. |
+| [Ridge rolling reliability](08-ridge-var-sleeve/ridge-rolling-reliability.md) | Causal rolling reliability gates all failed. Production unchanged. |
+
+## 09 · The ALGO instrument
+
+| Report | Summary |
+|---|---|
+| [ALGO 1,000-day deep dive](09-algo-instrument/algo-1000-day-deepdive.md) | ALGO as market proxy (market corr 0.96–0.997). The book's ALGO exposure. Cross-asset lead tests with BH q-values. |
+| [ALGO ridge probe](09-algo-instrument/algo-ridge-probe.md) | ALGO = positive-weight basket (R² 0.984). One-step sign accuracy 52.2%, rank 25 of 51. |
+| [Twelve equal ALGO sleeves](09-algo-instrument/algo-twelve-equal-sleeves.md) | Independent \$8.3k ALGO-pair sleeves: small mixed deltas. |
+| [ALGO deadlock prediction](09-algo-instrument/algo-deadlock-prediction.md) | Can ALGO predict or resolve vote deadlocks? No (validation AUC 0.48, direction p ≈ 0.4–0.6). |
+| [Dedicated ALGO horizon](09-algo-instrument/algo-dedicated-horizon.md) | 210 ridge forecast specs: 6 pass development, 0 profitable on the exposed window. |
+| [Joint ALGO allocator](09-algo-instrument/algo-joint-allocator.md) | Constrained mean-variance residual allocation. Only overlay variants are near zero. |
+| [ALGO long tilt](09-algo-instrument/algo-long-tilt.md) | A five-fold selection protocol picks no tilt, even though year 4 ALGO returned +27.7%. |
+| [ALGO pairs: market-relative?](09-algo-instrument/algo-pair-market-relative.md) | Historical ALGO pair agents were mostly naked asset reversion, not ALGO-relative. |
+| [ALGO residual projection](09-algo-instrument/algo-residual-projection.md) | Residual forecasts significant in 3 of 4 folds, but beta projection removes mean as well as variance. |
+| [MMBT → ALGO forward OLS](09-algo-instrument/mmbt-algo-forward-ols.md) | A rumoured 30-day lead relationship: HAC t = 0.42, OOS R² ≈ 0. |
+
+Other written material: [`research/DISCORD_PAIR_REVIEW.md`](../research/DISCORD_PAIR_REVIEW.md) (the bot we used to
+hand-review ~500 candidate pair diagnostics as a team), the raw pipeline reports in
+[`auto_tuning_results/`](../auto_tuning_results/), the notebooks listed in [`notebooks/README.md`](../notebooks/README.md),
+and per-folder indexes in [`research/`](../research/README.md), [`experiments/`](../experiments/README.md) and
+[`archive/`](../archive/README.md).
+
+## Figure gallery
+
+<table>
+<tr>
+<td width="33%"><img src="figures/fifty-pairs-aeno-nwig.png" alt="AENO/NWIG four-panel"><br><sub>A structural pair (AENO/NWIG): prices, hedge β, spread z with trades, cumulative PnL.</sub></td>
+<td width="33%"><img src="figures/johansen-summary.png" alt="Johansen summary"><br><sub>Bivariate and basket Johansen trace statistics on the Kalman-passing network.</sub></td>
+<td width="33%"><img src="figures/cointegration-persistence-50d-blocks.png" alt="Cointegration persistence"><br><sub>No pair is cointegrated in more than 6 of 15 fifty-day blocks.</sub></td>
+</tr>
+<tr>
+<td><img src="figures/top30-oos-pair-diagnostics.png" alt="Top-30 decay"><br><sub>Testbed v2: OOS retention vs median in-sample year, and conflict blocking.</sub></td>
+<td><img src="figures/ridge-50day-blocks.png" alt="Ridge blocks"><br><sub>Standalone ridge sleeve by 50-day block.</sub></td>
+<td><img src="figures/smah-ilvx-sticky-beta.png" alt="Sticky beta"><br><sub>Sticky through-origin β with burst adaptation (SMAH/ILVX).</sub></td>
+</tr>
+<tr>
+<td><img src="figures/ridge-param-surface.png" alt="Ridge parameter surface"><br><sub>Ridge λ/θ parameter surface from the Optuna study.</sub></td>
+<td><img src="figures/algo-1000-day-deepdive.png" alt="ALGO deep dive"><br><sub>ALGO as a market and factor instrument.</sub></td>
+</tr>
+</table>
 
 ## Where each report came from
 
@@ -73,7 +218,6 @@ written here). Script paths inside the reports were updated to this repo's layou
 | `cusum_output/pair_books/report.md` | [`04-books-and-sleeves/pair-books.md`](04-books-and-sleeves/pair-books.md) |
 | `cusum_output/robust_hybrid/report.md` | [`04-books-and-sleeves/robust-hybrid.md`](04-books-and-sleeves/robust-hybrid.md) |
 | `cusum_output/robust_hybrid/adaptive_v2_report.md` | [`04-books-and-sleeves/robust-hybrid-adaptive-v2.md`](04-books-and-sleeves/robust-hybrid-adaptive-v2.md) |
-| `random_strat1_assessment.md` | [`04-books-and-sleeves/random-strat1-assessment.md`](04-books-and-sleeves/random-strat1-assessment.md) |
 | `analysis_outputs/current_execution_audit/report.md` | [`04-books-and-sleeves/execution-audit.md`](04-books-and-sleeves/execution-audit.md) |
 | `analysis_outputs/factor_exposure/report.md` | [`04-books-and-sleeves/factor-exposure.md`](04-books-and-sleeves/factor-exposure.md) |
 | `analysis_outputs/block_850_950_attribution/report.md` | [`04-books-and-sleeves/weak-block-851-950-attribution.md`](04-books-and-sleeves/weak-block-851-950-attribution.md) |
@@ -125,4 +269,3 @@ written here). Script paths inside the reports were updated to this repo's layou
 | `analysis_outputs/algo_pair_market_relative/algo_pair_interpretation.md` | [`09-algo-instrument/algo-pair-market-relative.md`](09-algo-instrument/algo-pair-market-relative.md) |
 | `analysis_outputs/algo_residual_projection/report.md` | [`09-algo-instrument/algo-residual-projection.md`](09-algo-instrument/algo-residual-projection.md) |
 | `analysis_outputs/mmbt_algo_forward_ols/report.md` | [`09-algo-instrument/mmbt-algo-forward-ols.md`](09-algo-instrument/mmbt-algo-forward-ols.md) |
-| `analysis_outputs/random_strat1_algo/report.md` | [`09-algo-instrument/algo-in-final-submission.md`](09-algo-instrument/algo-in-final-submission.md) |

@@ -9,7 +9,7 @@ quantities, days 501-750 are validation, and days 751-1000 are reported as a
 contaminated final in-sample window. `PREVIOUS_OOS_REMOVED_PAIR_NAMES` has no
 runtime effect, but the catalog itself was influenced by the final window.
 
-The file's former mode value, `"we love the sussy q"`, entered the equal-vote
+The file's former mode value, `"equal_votes"`, entered the equal-vote
 branch because only the exact value `"priority"` selects priority weighting.
 It is now written explicitly as `"equal"` and invalid values raise an error.
 This changes no positions.

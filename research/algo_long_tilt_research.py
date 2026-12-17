@@ -32,6 +32,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+import repo_paths  # noqa: E402,F401
 
 PRICE_PATH = ROOT / "prices.txt"
 OUTPUT_DIR = ROOT / "analysis_outputs" / "algo_long_tilt"

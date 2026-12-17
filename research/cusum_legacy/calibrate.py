@@ -25,6 +25,7 @@ from scipy.optimize import OptimizeResult, minimize
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
+import repo_paths  # noqa: E402,F401
 
 from research.cusum_legacy.kalman_pair import KalmanPairConfig, ols_init, run_kalman_pair
 from prices import extract_pair, load_prices

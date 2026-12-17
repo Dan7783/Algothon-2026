@@ -36,6 +36,7 @@ from scipy import stats
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+import repo_paths  # noqa: E402,F401
 
 import four_sigmas as strategy
 
@@ -130,7 +131,7 @@ def metrics(
 
 def source_fingerprint() -> str:
     return hashlib.sha256(
-        (ROOT / "four_sigmas.py").read_bytes()
+        (ROOT / "strategies" / "four_sigmas.py").read_bytes()
     ).hexdigest()
 
 

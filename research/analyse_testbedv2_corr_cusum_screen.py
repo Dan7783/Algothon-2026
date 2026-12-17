@@ -35,6 +35,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+import repo_paths  # noqa: E402,F401
 
 from research.analyse_testbedv2_pair_structure import (
     half_life,
@@ -258,7 +259,7 @@ def write_report(frame: pd.DataFrame, prior_kept: set[str], path: Path) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-FILTERED_MODULE_PATH = ROOT / "testbedv2_tuned_pairfiltered.py"
+FILTERED_MODULE_PATH = ROOT / "archive" / "earlier_books" / "testbedv2_tuned_pairfiltered.py"
 
 FILTERED_MODULE_TEMPLATE = '''"""Correlation + CUSUM filtered version of :mod:`testbedv2_tuned`.
 

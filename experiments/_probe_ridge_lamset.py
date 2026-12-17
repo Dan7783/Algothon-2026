@@ -1,6 +1,6 @@
-"""Quick probe: average friend_book ridge predictions over a LAMBDA set.
+"""Quick probe: average frozen_book ridge predictions over a LAMBDA set.
 
-Mirrors v14's idea on the live ridge sleeve only (pairs / ALGO residual unchanged).
+Averages the live ridge sleeve over several penalties (pairs / ALGO residual unchanged).
 Compares single RIDGE_LAM=1.52 vs unit-normalised prediction average over LAMSET.
 """
 from __future__ import annotations
@@ -25,6 +25,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import repo_paths  # noqa: E402,F401
 
 from _run_cpcv import calc_daily_pnl, path_metrics, run_cpcv  # noqa: E402
 
@@ -154,12 +155,12 @@ def score_module(label: str, mod) -> dict:
 
 
 def main() -> None:
-    base = load_strategy("friend_book_latest")
-    print("Scoring baseline friend_book_latest...")
+    base = load_strategy("frozen_book_latest")
+    print("Scoring baseline frozen_book_latest...")
     r0 = score_module("baseline_lam=1.52", base)
     print(r0)
 
-    ens = load_strategy("friend_book_latest")
+    ens = load_strategy("frozen_book_latest")
     patch_ridge_ensemble(ens, LAMSET)
     print(f"Scoring ridge LAMSET={LAMSET} ensemble...")
     r1 = score_module(f"ridge_lamset={LAMSET}", ens)

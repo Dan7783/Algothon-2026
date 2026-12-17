@@ -19,13 +19,14 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import numpy as np
 import pandas as pd
 
 import four_sigmas as fs
-import friend_stable8_ou as fs8
+import stable8_ou as fs8
 
 STABLE8_NAMES = set(fs8.STABLE8_OU_PARAMS.keys())
 COMM_RATE = 0.0001
@@ -123,7 +124,7 @@ def main():
 
     variants = {
         "8pair_zband (four_sigmas static params)": build_book_fn(fs, STABLE8_NAMES),
-        "8pair_dynamicOU (friend_stable8_ou a*)": build_book_fn(fs8, STABLE8_NAMES),
+        "8pair_dynamicOU (stable8_ou a*)": build_book_fn(fs8, STABLE8_NAMES),
     }
 
     windows = [("old_OOS 750-1000", 750, 1000), ("new_OOS 1001-1500", 1001, 1500)]

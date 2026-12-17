@@ -9,11 +9,12 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import json
 
-import friend_book
+import frozen_book
 from select_pairs import SANITY, key_of
 
 TOPN = 80
@@ -21,7 +22,7 @@ TOPN = 80
 screen = json.load(open("auto_tuning_results/screen_train.json"))
 records = screen["records"]  # pre-sorted by screen_score desc
 
-friend_keys = {key_of((r[0], r[1])) for r in friend_book._ACTIVE_PAIR_PARAMS}
+friend_keys = {key_of((r[0], r[1])) for r in frozen_book._ACTIVE_PAIR_PARAMS}
 tuned_keys = {
     key_of((e["y_symbol"], e["x_symbol"]))
     for e in json.load(open("auto_tuning_results/screen_tuning_results.json"))

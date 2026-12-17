@@ -17,6 +17,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import json
@@ -30,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "auto_tuning_results"
-BASE_CAT = RESULTS / "merged_friend_ou_catalog.json"
+BASE_CAT = RESULTS / "merged_ou_catalog.json"
 OUT = RESULTS / "_mean_exit_close_gap.json"
 WORK = Path(tempfile.gettempdir()) / "_mean_exit_gap"
 WORK.mkdir(parents=True, exist_ok=True)
@@ -63,7 +64,7 @@ def clean_env(extra: dict[str, str] | None = None) -> dict[str, str]:
     return env
 
 
-def run_eval(start: str, end: str, extra: dict[str, str], module: str = "merged_friend_ou") -> float | None:
+def run_eval(start: str, end: str, extra: dict[str, str], module: str = "merged_ou") -> float | None:
     p = subprocess.run(
         [sys.executable, "eval.py", "--module", module, "--start", start, "--end", end],
         cwd=str(ROOT),
@@ -76,11 +77,11 @@ def run_eval(start: str, end: str, extra: dict[str, str], module: str = "merged_
 
 
 def friend_zband_lookup() -> dict[tuple[str, str], list]:
-    """Map (y,x) -> zband row from friend_book_latest (last occurrence wins)."""
+    """Map (y,x) -> zband row from frozen_book_latest (last occurrence wins)."""
     # Clear MERGED before importing friend
     for k in MERGED_KEYS:
         os.environ.pop(k, None)
-    import friend_book_latest as fb
+    import frozen_book_latest as fb
 
     lookup: dict[tuple[str, str], list] = {}
     # friend rows: (y, x, q_beta, cusum_k, h, max_cov, cov_decay, z_entry, z_exit, z_stop)

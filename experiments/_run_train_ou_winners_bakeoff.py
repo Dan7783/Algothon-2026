@@ -13,6 +13,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import json
@@ -69,7 +70,7 @@ def run_eval(module, start, end, extra):
 def friend_zband_lookup():
     for k in MERGED_KEYS:
         os.environ.pop(k, None)
-    import friend_book_latest as fb
+    import frozen_book_latest as fb
 
     return {(r[0], r[1]): ["zband", r[0], r[1], *r[2:]] for r in fb._ACTIVE_PAIR_PARAMS}
 
@@ -81,7 +82,7 @@ def main():
         for r in cmp["pairs"]
         if r["train_31_750"]["best"] != "zband"
     }
-    base = json.loads((RESULTS / "merged_friend_ou_catalog.json").read_text(encoding="utf-8"))
+    base = json.loads((RESULTS / "merged_ou_catalog.json").read_text(encoding="utf-8"))
     friend_zb = friend_zband_lookup()
     new_rows = []
     kept_ou = []
@@ -106,15 +107,15 @@ def main():
     print(f"catalog {len(new_rows)} rows, {n_ou} OU train-winners: {[k['pair'] for k in kept_ou]}", flush=True)
 
     cases = [
-        ("friend", "friend_book_latest", {}),
+        ("friend", "frozen_book_latest", {}),
         (
             "full_ou_mean_m015",
-            "merged_friend_ou",
+            "merged_ou",
             {"MERGED_OU_EXIT": "mean", "MERGED_CONSENSUS_MARGIN": "0.15"},
         ),
         (
             "train_ou_winners_mean_m015",
-            "merged_friend_ou",
+            "merged_ou",
             {
                 "MERGED_OU_EXIT": "mean",
                 "MERGED_CONSENSUS_MARGIN": "0.15",
@@ -123,7 +124,7 @@ def main():
         ),
         (
             "train_ou_winners_optimal_m015",
-            "merged_friend_ou",
+            "merged_ou",
             {
                 "MERGED_OU_EXIT": "optimal",
                 "MERGED_CONSENSUS_MARGIN": "0.15",
@@ -132,7 +133,7 @@ def main():
         ),
         (
             "REJECTED_1057_oos_prune",
-            "merged_friend_ou",
+            "merged_ou",
             {
                 "MERGED_OU_EXIT": "mean",
                 "MERGED_CONSENSUS_MARGIN": "0.20",

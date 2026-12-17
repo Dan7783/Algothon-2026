@@ -24,7 +24,7 @@
   "fit_acc": 0.6290045766590389,
   "val_acc": 0.5041773778920309,
   "book_scores": {
-    "friend_book_latest": {
+    "frozen_book_latest": {
       "train_31_750": 926.94,
       "val_501_750": 1042.37,
       "oos_750_1000_verify": 974.45

@@ -20,6 +20,7 @@ from pathlib import Path as _Path
 _REPO_ROOT = _Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_REPO_ROOT))
+import repo_paths  # noqa: E402,F401
 
 
 import argparse
@@ -384,7 +385,7 @@ def plot_results(
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--module", default="friend_book_latest")
+    p.add_argument("--module", default="frozen_book_latest")
     p.add_argument("--prices", default="prices.txt")
     p.add_argument("--start", type=int, default=251)
     p.add_argument("--end", type=int, default=1000)
@@ -392,7 +393,7 @@ def main() -> None:
     p.add_argument("--n_test_groups", type=int, default=2)
     p.add_argument("--purge", type=int, default=10)
     p.add_argument("--pct_embargo", type=float, default=0.01)
-    p.add_argument("--out", default="auto_tuning_results/cpcv_friend_book_latest.json")
+    p.add_argument("--out", default="auto_tuning_results/cpcv_frozen_book_latest.json")
     p.add_argument("--plot_dir", default="auto_tuning_results")
     args = p.parse_args()
 

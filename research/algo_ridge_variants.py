@@ -26,6 +26,7 @@ from pathlib import Path as _Path
 _ROOT = _Path(__file__).resolve().parents[1]
 if str(_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_ROOT))
+import repo_paths  # noqa: E402,F401
 
 import numpy as np
 import pandas as pd
@@ -35,7 +36,7 @@ from synthetic_null import backtest, real_prices
 OUT = _ROOT / "analysis_outputs" / "algo_ridge_probe"
 OUT.mkdir(parents=True, exist_ok=True)
 
-SRC = (_ROOT / "four_sigmas.py").read_text(encoding="utf-8")
+SRC = (_ROOT / "strategies" / "four_sigmas.py").read_text(encoding="utf-8")
 
 # (start, end) windows. 501-750 is burned validation, 751-1000 the holdout,
 # the earlier two are train blocks kept for the floor.
@@ -44,9 +45,9 @@ WINDOWS = [(251, 500), (376, 625), (501, 750), (751, 1000)]
 
 def fresh_module(name: str) -> types.ModuleType:
     mod = types.ModuleType(name)
-    mod.__file__ = str(_ROOT / "four_sigmas.py")
+    mod.__file__ = str(_ROOT / "strategies" / "four_sigmas.py")
     _sys.modules[name] = mod
-    exec(compile(SRC, str(_ROOT / "four_sigmas.py"), "exec"), mod.__dict__)
+    exec(compile(SRC, str(_ROOT / "strategies" / "four_sigmas.py"), "exec"), mod.__dict__)
     return mod
 
 

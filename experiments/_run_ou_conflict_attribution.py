@@ -20,6 +20,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import repo_paths  # noqa: E402,F401
 
 COMM_RATE = 0.0001
 OUT = ROOT / "auto_tuning_results" / "_ou_conflict_attribution.json"
@@ -159,16 +160,16 @@ def main() -> None:
     prices = load_prices()
     start, end, oos_start = 200, 1000, 801
     cases = [
-        ("friend", "friend_book_latest", {}),
-        ("shared", "merged_friend_ou", {"MERGED_OU_CONFLICT": "shared"}),
-        ("sleeve", "merged_friend_ou", {"MERGED_OU_CONFLICT": "sleeve"}),
+        ("friend", "frozen_book_latest", {}),
+        ("shared", "merged_ou", {"MERGED_OU_CONFLICT": "shared"}),
+        ("sleeve", "merged_ou", {"MERGED_OU_CONFLICT": "sleeve"}),
         (
             "sleeve_demand",
-            "merged_friend_ou",
+            "merged_ou",
             {"MERGED_OU_CONFLICT": "sleeve", "MERGED_OU_SLEEVE_SPLIT": "demand"},
         ),
-        ("ou_flat", "merged_friend_ou", {"MERGED_OU_CONFLICT": "ou_flat"}),
-        ("twopass", "merged_friend_ou", {"MERGED_OU_CONFLICT": "twopass"}),
+        ("ou_flat", "merged_ou", {"MERGED_OU_CONFLICT": "ou_flat"}),
+        ("twopass", "merged_ou", {"MERGED_OU_CONFLICT": "twopass"}),
     ]
     out = {}
     for label, module, extra in cases:
