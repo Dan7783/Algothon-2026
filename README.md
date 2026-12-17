@@ -5,12 +5,16 @@ Our research for the **Susquehanna × UNSW FinTech Society Algothon 2026**. The 
 
 Two of us built a statistical-arbitrage book around 88 cointegrated pairs, a set of tuners to fit it, and 100 research
 reports along the way. The book scored 986 on the data we tuned on and 575 on the 500 days released after we froze it.
-Afterwards we worked out why, and rebuilt it to score 1,006 on those same days.
+Afterwards we worked out why, and rebuilt it with the winning team's approach to score 1,006 on those same days.
 
 ## Post-mortem: which pairs were real?
 
 There are 1,225 possible stock pairs, and testing them all at p < 0.05 lets about 61 through by chance. After the
 competition we applied Benjamini–Hochberg correction at 1%, using days 1–1000 only. It keeps **12 of our 88 pairs**.
+
+**How the correction works.** Rank all 1,225 pairs from lowest p-value to highest, and compare each with a bar of
+1% × rank ÷ 1,225. Keep every pair down to the last one under its bar. The 12th pair has p = 0.000076 against a bar of
+0.000098, so it stays. The 13th has p = 0.00027 against 0.00011, so it goes.
 
 <p align="center"><img src="docs/figures/pair-fdr-postmortem.png" alt="Left: the 12 pairs that pass the correction kept earning on unseen data, and the 76 that fail lost 74% of their daily profit. Right: official score on unseen days is 1,006 for the fixed book, 737 with only the 12 that pass, 685 with the 12 best in the backtest, 575 with all 88, 503 with no pairs and 367 with the 76 that fail."></p>
 
@@ -31,6 +35,10 @@ competition we applied Benjamini–Hochberg correction at 1%, using days 1–100
 
 ## The fixed book
 
+**Credit:** this follows the approach of the winning team, *im going to quit*, from the presentation they gave after the
+competition. They corrected their pair screen this way and added their pair and lead-lag forecasts together. We rebuilt
+that on our own book to find out what had gone wrong with ours.
+
 [`four_sigmas_fixed`](strategies/four_sigmas_fixed.py) keeps the two ideas in our book, cointegrated pairs and a ridge
 lead-lag model, and changes how they are used:
 
@@ -49,8 +57,7 @@ lead-lag model, and changes how they are used:
 * **The correction does the work.** Without it, adding pairs is worth almost nothing.
 * **It was not tuned on the unseen days.** We chose its four settings from 64 combinations on days 501–1000. All 64 beat
   our book on days 1001–1500, with scores from 751 to 1,031.
-* **It is still hindsight.** We built it, and picked which options to try, after those days were released. The idea came
-  from the winning team's presentation, which corrected its pair screen and added its forecasts together.
+* **It is still hindsight.** We built it, and picked which options to try, after those days were released.
 
 Read the [full write-up](docs/05-validation-and-overfitting/false-discovery-postmortem.md), or reproduce it in about four
 minutes with `python experiments/_pair_fdr_postmortem.py`.
